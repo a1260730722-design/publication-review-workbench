@@ -1,0 +1,3 @@
+本软件包含Node.js及npm依赖。各组件的许可证保留在“运行时/Node-LICENSE.txt”和“程序/node_modules”各包的LICENSE、NOTICE或package.json中。
+本软件不属于新华社、人民日报或相关部门的官方审查系统。资料库保留来源，不表示来源单位认可本软件。
+贡献者：朱淳昌。

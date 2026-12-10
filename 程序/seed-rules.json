@@ -1,0 +1,186 @@
+[
+  {
+    "id": "C_NOTICE_20261022_TERM_01",
+    "kind": "literal",
+    "find": "大工委",
+    "replacement": null,
+    "category": "党组织名称·工作提醒",
+    "status": "approved",
+    "scope": "限本工作提醒所涉各部门、学院及所属网站的党组织设置和名称表述。出现该词只提示核查，不直接判错；转述禁用要求、排查问题、否定说明、历史材料和直接引语须结合语境保留。不是面向所有单位、所有历史时期的普遍禁令。",
+    "reason": "工作提醒将“大工委”列为不规范表述。用于本次提醒范围内的党组织名称时，请核对实际设置及经批准的规范名称。原文未给出统一替换名，本项仅提示人工核查，不自动替换。",
+    "sourceId": "local-party-building-reminder-20261022",
+    "evidence": "不得使用“ 大工委”“大党委”“ 中心党委”“功能型党组织”“兼合式党组织”“党建联盟”等不规范表述。",
+    "citations": [
+      {
+        "sourceId": "local-party-building-reminder-20261022",
+        "evidence": "不得使用“ 大工委”“大党委”“ 中心党委”“功能型党组织”“兼合式党组织”“党建联盟”等不规范表述。"
+      }
+    ]
+  },
+  {
+    "id": "C_NOTICE_20261022_TERM_02",
+    "kind": "literal",
+    "find": "大党委",
+    "replacement": null,
+    "category": "党组织名称·工作提醒",
+    "status": "approved",
+    "scope": "限本工作提醒所涉各部门、学院及所属网站的党组织设置和名称表述。出现该词只提示核查，不直接判错；转述禁用要求、排查问题、否定说明、历史材料和直接引语须结合语境保留。不是面向所有单位、所有历史时期的普遍禁令。",
+    "reason": "工作提醒将“大党委”列为不规范表述。用于本次提醒范围内的党组织名称时，请核对实际设置及经批准的规范名称。原文未给出统一替换名，本项仅提示人工核查，不自动替换。",
+    "sourceId": "local-party-building-reminder-20261022",
+    "evidence": "不得使用“ 大工委”“大党委”“ 中心党委”“功能型党组织”“兼合式党组织”“党建联盟”等不规范表述。",
+    "citations": [
+      {
+        "sourceId": "local-party-building-reminder-20261022",
+        "evidence": "不得使用“ 大工委”“大党委”“ 中心党委”“功能型党组织”“兼合式党组织”“党建联盟”等不规范表述。"
+      }
+    ]
+  },
+  {
+    "id": "C_NOTICE_20261022_TERM_03",
+    "kind": "literal",
+    "find": "中心党委",
+    "replacement": null,
+    "category": "党组织名称·工作提醒",
+    "status": "approved",
+    "scope": "限本工作提醒所涉各部门、学院及所属网站的党组织设置和名称表述。出现该词只提示核查，不直接判错；转述禁用要求、排查问题、否定说明、历史材料和直接引语须结合语境保留。不是面向所有单位、所有历史时期的普遍禁令。",
+    "reason": "工作提醒将“中心党委”列为不规范表述。用于本次提醒范围内的党组织名称时，请核对实际设置及经批准的规范名称。原文未给出统一替换名，本项仅提示人工核查，不自动替换。",
+    "sourceId": "local-party-building-reminder-20261022",
+    "evidence": "不得使用“ 大工委”“大党委”“ 中心党委”“功能型党组织”“兼合式党组织”“党建联盟”等不规范表述。",
+    "citations": [
+      {
+        "sourceId": "local-party-building-reminder-20261022",
+        "evidence": "不得使用“ 大工委”“大党委”“ 中心党委”“功能型党组织”“兼合式党组织”“党建联盟”等不规范表述。"
+      }
+    ]
+  },
+  {
+    "id": "C_NOTICE_20261022_TERM_04",
+    "kind": "literal",
+    "find": "功能型党组织",
+    "replacement": null,
+    "category": "党组织名称·工作提醒",
+    "status": "approved",
+    "scope": "限本工作提醒所涉各部门、学院及所属网站的党组织设置和名称表述。出现该词只提示核查，不直接判错；转述禁用要求、排查问题、否定说明、历史材料和直接引语须结合语境保留。不是面向所有单位、所有历史时期的普遍禁令。",
+    "reason": "工作提醒将“功能型党组织”列为不规范表述。用于本次提醒范围内的党组织名称时，请核对实际设置及经批准的规范名称。原文未给出统一替换名，本项仅提示人工核查，不自动替换。",
+    "sourceId": "local-party-building-reminder-20261022",
+    "evidence": "不得使用“ 大工委”“大党委”“ 中心党委”“功能型党组织”“兼合式党组织”“党建联盟”等不规范表述。",
+    "citations": [
+      {
+        "sourceId": "local-party-building-reminder-20261022",
+        "evidence": "不得使用“ 大工委”“大党委”“ 中心党委”“功能型党组织”“兼合式党组织”“党建联盟”等不规范表述。"
+      }
+    ]
+  },
+  {
+    "id": "C_NOTICE_20261022_TERM_05",
+    "kind": "literal",
+    "find": "兼合式党组织",
+    "replacement": null,
+    "category": "党组织名称·工作提醒",
+    "status": "approved",
+    "scope": "限本工作提醒所涉各部门、学院及所属网站的党组织设置和名称表述。出现该词只提示核查，不直接判错；转述禁用要求、排查问题、否定说明、历史材料和直接引语须结合语境保留。不是面向所有单位、所有历史时期的普遍禁令。",
+    "reason": "工作提醒将“兼合式党组织”列为不规范表述。用于本次提醒范围内的党组织名称时，请核对实际设置及经批准的规范名称。原文未给出统一替换名，本项仅提示人工核查，不自动替换。",
+    "sourceId": "local-party-building-reminder-20261022",
+    "evidence": "不得使用“ 大工委”“大党委”“ 中心党委”“功能型党组织”“兼合式党组织”“党建联盟”等不规范表述。",
+    "citations": [
+      {
+        "sourceId": "local-party-building-reminder-20261022",
+        "evidence": "不得使用“ 大工委”“大党委”“ 中心党委”“功能型党组织”“兼合式党组织”“党建联盟”等不规范表述。"
+      }
+    ]
+  },
+  {
+    "id": "C_NOTICE_20261022_TERM_06",
+    "kind": "literal",
+    "find": "党建联盟",
+    "replacement": null,
+    "category": "党组织名称·工作提醒",
+    "status": "approved",
+    "scope": "限本工作提醒所涉各部门、学院及所属网站的党组织设置和名称表述。出现该词只提示核查，不直接判错；转述禁用要求、排查问题、否定说明、历史材料和直接引语须结合语境保留。不是面向所有单位、所有历史时期的普遍禁令。",
+    "reason": "工作提醒将“党建联盟”列为不规范表述。用于本次提醒范围内的党组织名称时，请核对实际设置及经批准的规范名称。原文未给出统一替换名，本项仅提示人工核查，不自动替换。",
+    "sourceId": "local-party-building-reminder-20261022",
+    "evidence": "不得使用“ 大工委”“大党委”“ 中心党委”“功能型党组织”“兼合式党组织”“党建联盟”等不规范表述。",
+    "citations": [
+      {
+        "sourceId": "local-party-building-reminder-20261022",
+        "evidence": "不得使用“ 大工委”“大党委”“ 中心党委”“功能型党组织”“兼合式党组织”“党建联盟”等不规范表述。"
+      }
+    ]
+  },
+  {
+    "id": "C_NOTICE_20261022_JOINT",
+    "find": "区分党组织联建共建与党组织设置",
+    "evidence": "请区分党组织联建共建与党组织设置，不能将联建共建冠以党组织名称",
+    "scope": "本工作提醒所涉部门、学院及所属网站介绍党组织联建共建、联合活动或党组织设置时适用。核查是否把联建共建机制写成实际党组织设置，或将其冠以党组织名称；正常介绍共建活动及转述排查要求不应直接判错。",
+    "reason": "完整区分联建共建与组织设置，不将活动、协作机制直接命名成党组织。须结合实际组织设置情况判断，没有固定文字替换。",
+    "kind": "ai",
+    "concrete": false,
+    "replacement": null,
+    "category": "党组织建设·语境核查",
+    "status": "approved",
+    "sourceId": "local-party-building-reminder-20261022",
+    "citations": [
+      {
+        "sourceId": "local-party-building-reminder-20261022",
+        "evidence": "请区分党组织联建共建与党组织设置，不能将联建共建冠以党组织名称"
+      }
+    ]
+  },
+  {
+    "id": "C_NOTICE_20261022_SHELL",
+    "find": "排查空壳党支部问题",
+    "evidence": "空壳党支部",
+    "scope": "本工作提醒所涉部门、学院在介绍或排查党支部设置、运行等情况时适用。需要结合实际组织情况核实；仅凭新闻稿描述简略、没有写活动，或文字中出现“空壳党支部”，不能认定真实存在该问题。",
+    "reason": "将空壳党支部纳入排查核实项；资料不足时提示人工核实，不能凭稿件推断组织事实或自动作出认定。",
+    "kind": "ai",
+    "concrete": false,
+    "replacement": null,
+    "category": "党组织建设·语境核查",
+    "status": "approved",
+    "sourceId": "local-party-building-reminder-20261022",
+    "citations": [
+      {
+        "sourceId": "local-party-building-reminder-20261022",
+        "evidence": "空壳党支部"
+      }
+    ]
+  },
+  {
+    "id": "C_NOTICE_20261022_SIZE",
+    "find": "核对党员人数规模与党组织建制",
+    "evidence": "党员人数规模与党组织建制不符",
+    "scope": "本工作提醒所涉部门、学院的稿件同时涉及党员人数规模和党组织建制、设置时适用。按实际批准情况及适用规定核对；本提醒未给出具体人数阈值，不自行设定数字标准，不自动把党委、党总支或党支部相互替换。",
+    "reason": "把党员人数规模与党组织建制是否相符列入核查；原文没有具体数量门槛，须补充相应依据并人工核实。",
+    "kind": "ai",
+    "concrete": false,
+    "replacement": null,
+    "category": "党组织建设·语境核查",
+    "status": "approved",
+    "sourceId": "local-party-building-reminder-20261022",
+    "citations": [
+      {
+        "sourceId": "local-party-building-reminder-20261022",
+        "evidence": "党员人数规模与党组织建制不符"
+      }
+    ]
+  },
+  {
+    "id": "C_NOTICE_20261022_WEBSITE",
+    "find": "自查所属网站的党组织表述",
+    "evidence": "并注意所属网站有无上述表述，避免因表述不规范成为负面典型。",
+    "scope": "本工作提醒所涉部门、学院及其所属网站适用。对当前提交的网站文字、栏目介绍和稿件检查相关党组织名称，并提醒维护者排查所属网站。本工具仅处理提交的文字，收录本规则不表示已自动扫描整个网站。",
+    "reason": "将所属网站表述检查纳入排查范围。名称提示须结合上下文核对；不能将这条记录或一篇稿件的检查结果当成整个网站已完成排查的证明。",
+    "kind": "ai",
+    "concrete": false,
+    "replacement": null,
+    "category": "党组织建设·语境核查",
+    "status": "approved",
+    "sourceId": "local-party-building-reminder-20261022",
+    "citations": [
+      {
+        "sourceId": "local-party-building-reminder-20261022",
+        "evidence": "并注意所属网站有无上述表述，避免因表述不规范成为负面典型。"
+      }
+    ]
+  }
+]

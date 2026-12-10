@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="zh-CN">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>应用经济学院团委宣传部审校工作台</title><link rel="stylesheet" href="/style.css"><link rel="stylesheet" href="/readability.css"><link rel="stylesheet" href="/direct-review.css"><script src="/engine.js" defer></script><script src="/view-state.js" defer></script><script src="/app.js" defer></script><script src="/direct-review.js" defer></script></head>
+<body>
+<aside class="sidebar">
+  <div class="brand"><div>宣传工作台<span>PUBLICATION REVIEW</span></div></div>
+  <div class="side-label">宣传部工作台</div>
+  <nav aria-label="主导航">
+    <button data-page="review" class="active"><span>▤</span>稿件审校</button>
+    <button data-page="direct-review"><span>✦</span>AI全文审稿</button>
+    <button data-page="library"><span>▧</span>资料库<i id="library-badge"></i></button>
+    <button data-page="rules"><span>☷</span>离线规则库<i id="rules-badge"></i></button>
+    <button data-page="context-rules"><span>◈</span>语境规则库<i id="context-rules-badge"></i></button>
+    <button data-page="workbench"><span>⌕</span>规则工作台<i id="workbench-badge"></i></button>
+    <button data-page="history"><span>◷</span>审校记录</button>
+    <button data-page="settings"><span>⚙</span>设置与更新</button>
+    <button data-page="help"><span>?</span>使用教程</button>
+    <button data-page="credits"><span>◇</span>贡献与致谢</button>
+  </nav>
+  <div class="side-bottom"><button type="button" class="contributors-link" data-page="credits" aria-label="查看贡献与致谢"><span class="contributors">Contributors · 贡献者</span><span class="contributor-avatars" aria-label="贡献者姓氏"><span class="contributor-avatar avatar-lsp">梁</span><span class="contributor-avatar avatar-lyx">李</span><span class="contributor-avatar avatar-zcc">朱</span><span class="contributor-avatar avatar-cyl">陈</span></span></button></div>
+</aside>
+<main>
+  <header class="topbar"><span id="breadcrumb">工作台 / 稿件审校</span><div><span class="local-badge"><i></i>本机保存 · AI 按需联网</span><button class="text-button" id="quit">退出软件</button></div></header>
+  <div class="content">
+    <section id="page-review" class="page">
+      <div class="eyebrow">PUBLICATION REVIEW</div><h1>应用经济学院团委宣传部审校工作台</h1><p class="lead">文字先校对，表述有依据。让发布前的每一步，都更清楚。</p>
+      <div id="overview" class="stats"></div>
+      <div class="workspace">
+        <section class="panel editor-panel"><div class="panel-heading"><div><span class="step">01</span><h2>放入稿件</h2></div><button class="text-button" data-action="demo">填入测试样文</button></div>
+          <label for="draft-title">稿件标题</label><input id="draft-title" maxlength="200" placeholder="填写标题（可选）">
+          <div class="label-row"><label for="draft">稿件正文</label><span id="char-count">0 / 50,000 字</span></div><textarea id="draft" placeholder="在这里粘贴稿件。离线检查不会发送稿件；只有主动点击联网 AI 时才会向所配置的接口提交内容。"></textarea>
+          <div class="editor-actions"><button class="primary" id="scan">开始离线检查 <span>→</span></button><button id="prepare-ai">准备 AI 审校</button><button class="text-button" id="draft-import">导入文件</button></div>
+          <p class="hint" id="draft-hint">原稿保留，采纳的修改会显示在右侧预览中。稿件仅在点击“保存记录”后写入本机数据库。</p>
+        </section>
+        <section class="panel results-panel"><div class="panel-heading"><div><span class="step">02</span><h2>核对与修改</h2></div><span id="result-count" class="pill">等待检查</span></div>
+          <div class="result-tabs" role="tablist"><button data-result="findings" class="active">问题清单</button><button data-result="preview">修改预览</button><button data-result="references">引用资料</button></div>
+          <div id="ai-note" class="notice hidden"></div><div id="result-body"></div>
+          <div class="result-actions"><button id="save-review">保存记录</button><button class="text-button" id="export-report">导出审校报告</button></div>
+        </section>
+      </div>
+      <div class="footnote">检查结果用于初校；活动事实、人名职务、引文语境和最终发布由人工核对。</div>
+    </section>
+    <section id="page-direct-review" class="page hidden" aria-labelledby="direct-title">
+      <div class="eyebrow">AI DRAFT REVIEW</div><h1 id="direct-title">AI全文审稿</h1><p class="lead">直接检查错敏词、语句通顺和党团表述，无需先建立规则库。</p>
+      <div class="direct-review-grid">
+        <section class="panel direct-editor"><div class="panel-heading"><div><span class="step">01</span><h2>放入完整稿件</h2></div><button type="button" class="text-button" id="direct-import">导入文件</button></div>
+          <form id="direct-form"><div class="label-row"><label for="direct-draft">稿件（可包含标题）</label><span id="direct-count">0 / 50,000 字</span></div><textarea id="direct-draft" rows="15" placeholder="在这里粘贴标题和正文。AI会直接阅读稿件，不检索本机资料或规则库。" required></textarea>
+            <details class="direct-prompt"><summary>查看审稿提示词</summary><p>请你根据规范新闻稿的要求，指出这份新闻稿有什么问题，重点检查是否存在错敏词和不通顺的语句，是否有党团相关的说法上的错误。</p></details>
+            <p class="hint">使用“设置与更新”中已保存的 DeepSeek 配置。点击后会发送本页稿件，可能产生 API 费用；不会读取规则库或自动修改原稿。</p>
+            <div class="editor-actions"><button class="primary" id="direct-send" type="submit">发送给 AI 审稿 →</button><button type="button" class="text-button" data-page="settings">设置 AI 接口</button></div>
+          </form><input id="direct-file" type="file" accept=".txt,.md,.docx,.pdf" hidden>
+        </section>
+        <section class="panel direct-results" aria-labelledby="direct-result-title"><div class="panel-heading"><div><span class="step">02</span><h2 id="direct-result-title">审稿意见</h2></div><button type="button" id="direct-copy" disabled>复制意见</button></div>
+          <p id="direct-status" class="hint" role="status">等待发送稿件。</p><div id="direct-error" class="notice hidden" role="alert"></div><div id="direct-warning" class="notice hidden"></div><p id="direct-meta" class="meta hidden"></p><div id="direct-response" class="direct-response" aria-label="AI审稿结果">AI 将逐条给出原句、建议改法和理由，供你核对。</div>
+          <p class="hint direct-result-note">审稿意见仅在当前页面保留，退出前请复制保存。AI 判断仍需人工复核。</p>
+        </section>
+      </div>
+    </section>
+    <section id="page-library" class="page hidden"><div class="eyebrow">REFERENCE LIBRARY</div><div class="page-heading"><div><h1>资料库</h1><p class="lead">保留原文和出处，确认后再供 AI 检索引用。</p></div><div class="actions"><button class="primary" id="source-webpage">保存网页到资料库</button><button id="source-file">导入文件</button><button class="primary" id="source-new">＋ 添加资料</button></div></div><div class="filterbar"><input id="library-search" placeholder="搜索标题、发布单位或正文" aria-label="搜索资料"><select id="library-filter" aria-label="资料状态"><option value="all">全部资料</option><option value="approved">已收录</option><option value="pending">待确认</option><option value="disabled">已停用</option></select></div><div class="notice archive-intro"><strong>先保存原文，再整理整篇规则</strong><p>网页和文件保存在本机，断网也能查看。选择一份资料，点击“AI 整理全文规则”；逐段保存进度，审核后才生效。</p></div><div id="library-list" class="card-grid"></div></section>
+    <section id="page-rules" class="page hidden"><div class="eyebrow">RULE LIBRARY</div><div class="page-heading"><div><h1 id="rule-library-title">离线规则库</h1><p class="lead" id="rule-library-lead">管理文字和固定搭配的离线检查规则。</p></div><button class="primary" id="rule-new">＋ 添加规则</button></div><div class="filterbar"><input id="rule-search" placeholder="搜索规则文字、分类或依据" aria-label="搜索规则"><select id="rule-filter" aria-label="规则类型"><option value="all">全部规则</option><option value="pending">待审候选</option><option value="custom">自定义规则</option><option value="builtin">内置规则</option></select></div><p class="hint" id="rule-library-hint">待审规则不会生效，关联资料停用后，对应规则也会暂停生效。</p><div id="rule-list" class="rule-list"></div></section>
+    <section id="page-workbench" class="page hidden"><div class="eyebrow">RULE WORKBENCH</div><h1>规则工作台</h1><p class="lead">主动搜集，逐条核对；每一次规则维护都有记录。</p>
+      <div class="workbench-tabs" role="tablist" aria-label="规则工作台"><button role="tab" aria-selected="true" data-workbench-tab="collect" class="active">搜集规则</button><button role="tab" aria-selected="false" data-workbench-tab="documents">全文整理</button><button role="tab" aria-selected="false" data-workbench-tab="candidates">候选审核 <span id="candidate-count"></span></button><button role="tab" aria-selected="false" data-workbench-tab="maintenance">维护记录</button></div>
+      <div id="workbench-error" class="notice hidden" role="alert"></div>
+      <div id="workbench-collect" class="workbench-pane"><div class="collect-grid">
+        <section class="panel"><div class="panel-heading"><div><span class="step">01</span><h2>把搜集任务交给 AI</h2></div><span class="pill">AI 初审 · 人工二审</span></div><form id="collection-form"><label for="collection-topic">告诉 AI 你要搜集什么</label><textarea id="collection-topic" maxlength="3000" rows="5" placeholder="例如：搜集参观活动报道的用语规则。也可以提供网页地址，说明希望 AI 搜集的主题，要求附上原文依据和来源链接。" required></textarea><p class="hint">可以只写主题，也可以给出网页地址，让 AI 根据网页线索联网查找相关规则，整理具体的“不当表述 → 建议表述”、适用条件和出处，供人工审核。</p><div class="instruction-examples"><button type="button" class="text-button" data-collection-example="请全网搜集适用于高校团委新闻稿的称谓和规范用语，优先现行原始文件，保留适用条件、例外和出处。">试试：党团新闻用语</button><button type="button" class="text-button" data-collection-example="请以这个网页为线索：【粘贴网页地址】。请全网搜索与该网页主题相关、适用于高校团委新闻稿的用语规范，整理具体的“不当表述 → 建议表述”，保留适用条件、原文依据和来源链接，供人工审核。">试试：提供网页线索</button></div><div class="modal-form-row"><div><label for="collection-actor">维护者姓名</label><input id="collection-actor" maxlength="60" placeholder="填写本次维护者姓名" required></div><div><label for="collection-pages">最多读取网页篇数（非规则数）</label><select id="collection-pages"><option value="1">1 页 · 快速试用</option><option value="2">2 页</option><option value="3" selected>3 页 · 推荐</option><option value="5">5 页 · 更多材料</option></select></div></div><div id="collection-config" class="hint"></div><div id="collection-availability" class="notice hidden"></div><div class="notice">点击后才运行。一次主题搜集最多生成8条候选。明确改法显示词语对照；有依据但没有统一改法的语境要求，也会保留给人工审核。需要逐段整理整篇文章时，请到资料库选择“AI 整理全文规则”。网页读取失败时会尝试相关备选。联网与AI调用可能产生费用，候选只有人工批准后才生效。</div><button class="primary" id="collection-start" type="submit">交给 AI 搜集并设计规则 →</button></form></section>
+        <section class="panel"><div class="panel-heading"><div><span class="step">02</span><h2>搜集进度</h2></div></div><div id="collection-progress" aria-live="polite"></div></section>
+      </div><section class="panel collection-history"><div class="panel-heading"><h2>搜集记录</h2><span class="meta">本机保存的历史运行</span></div><div id="collection-jobs"></div></section></div>
+      <div id="workbench-documents" class="workbench-pane hidden"><section class="panel"><div class="panel-heading"><h2>资料全文整理进度</h2><button class="text-button" type="button" data-workbench-tab="collect">返回搜集规则</button></div><p class="hint">这里显示从资料库发起的逐段整理，不会覆盖主题搜集的输入与结果。已生成的候选可直接审核。</p><div id="document-progress" aria-live="polite"></div></section><section class="panel collection-history"><div class="panel-heading"><h2>全文整理任务</h2><button class="text-button" type="button" data-page="library">前往资料库</button></div><div id="document-jobs"></div></section></div>
+      <div id="workbench-candidates" class="workbench-pane hidden"><div class="filterbar candidate-filters"><select id="candidate-filter" aria-label="候选状态"><option value="pending">待人工审核</option><option value="all">全部候选（含整理前）</option><option value="approved">已批准入库</option><option value="rejected">已驳回</option><option value="refined">整理前的原候选</option></select><select id="candidate-job" aria-label="按搜集记录筛选"><option value="all">全部搜集记录</option></select><button id="refine-candidates" type="button" disabled>提炼本次词语对照</button></div><p class="hint">先看建议和适用条件，再展开出处核对。明确改法显示A/B；无统一改法的候选用于语境核查，不参与离线替换。人工批准后才生效。</p><div class="batch-toolbar"><label class="check"><input type="checkbox" id="candidate-select-all">选择当前列表（最多100条）</label><span id="selected-count">已选 0 条</span><button id="candidate-batch-approve" class="primary" disabled>批准所选</button><button id="candidate-batch-reject" disabled>不收录所选</button></div><div id="candidate-source-header"></div><div id="candidate-list" class="candidate-list"></div></div>
+      <div id="workbench-maintenance" class="workbench-pane hidden"><section class="panel maintenance-form"><h2>写下维护说明</h2><form id="maintenance-form"><div class="modal-form-row"><div><label for="maintenance-actor">维护者姓名</label><input id="maintenance-actor" maxlength="60" required></div><div><label for="maintenance-note">记录内容</label><textarea id="maintenance-note" maxlength="2000" rows="2" placeholder="例如：已核对本周候选规则，称谓类两条保留人工判断。" required></textarea></div></div><button class="primary" type="submit">保存维护记录</button></form><p class="hint">审核与资料、规则的变更会自动留痕，也可在这里补充交接说明。记录保存在本机，资料包可用于分发资料、规则与维护记录。</p></section><div id="maintenance-list" class="maintenance-list"></div></div>
+    </section>
+    <section id="page-history" class="page hidden"><div class="eyebrow">REVIEW HISTORY</div><h1>审校记录</h1><p class="lead">仅保存你主动留存的稿件与处理结果，可继续核对或删除。</p><div id="history-list" class="card-grid"></div></section>
+    <section id="page-settings" class="page hidden"><div class="eyebrow">SETTINGS & UPDATES</div><h1>设置与更新</h1><p class="lead">日常资料维护、接口配置，都在这里完成。</p>
+      <div class="settings-grid"><section class="panel settings-panel"><div class="panel-heading"><h2>联网 AI 接口</h2><button class="text-button" id="deepseek-preset" type="button">填入 DeepSeek 配置</button></div><p class="hint">仅使用 DeepSeek 官方服务。填写密钥并保存后，即可进行 AI 审校、联网搜集和全文整理。</p><form id="ai-settings"><input id="ai-provider" type="hidden" value="deepseek"><p class="notice"><strong>DeepSeek 官方接口</strong> · 已固定关闭思考并启用 JSON 输出。</p><label for="ai-url">API 基础地址</label><input id="ai-url" type="url" readonly placeholder="https://api.deepseek.com" required><label for="ai-model">模型名称</label><input id="ai-model" maxlength="120" placeholder="填写平台提供的模型标识" required><label for="ai-key">API 密钥</label><input id="ai-key" type="password" autocomplete="off" placeholder="填写新密钥；留空保留已有密钥"><p id="key-state" class="hint"></p><label class="check"><input type="checkbox" id="clear-key">清除已保存的密钥</label><label for="ai-tokens">单次输出上限（tokens）</label><input id="ai-tokens" type="number" min="500" max="16000" step="100" value="4000"><input type="checkbox" id="ai-json" checked hidden><p class="hint">JSON 输出已固定启用；旧版接口模式会自动按 DeepSeek 配置处理。</p><h3>联网搜索与网页读取</h3><label for="web-url">搜索服务基础地址</label><input id="web-url" type="url" readonly placeholder="https://api.deepseek.com/v1/tools"><label class="check"><input type="checkbox" id="web-reuse" checked>使用聊天接口的同一密钥</label><div id="web-separate-key"><label for="web-key">搜索服务 API 密钥</label><input id="web-key" type="password" autocomplete="off" placeholder="留空保留已有搜索密钥"><label class="check"><input type="checkbox" id="web-clear-key">清除已保存的搜索密钥</label></div><p id="web-key-state" class="hint"></p><div class="actions"><button class="primary" type="submit">保存配置</button><button type="button" id="test-ai">测试 AI 接口</button><button type="button" id="test-web">测试联网搜索</button></div><p id="web-test-result" class="hint" role="status"></p></form><p class="hint">密钥由 Windows 当前账号加密保存在本机，不会进入资料包或审校报告。换电脑后需重新填写。联网测试和搜集均可能产生费用。</p></section>
+      <section class="panel settings-panel"><h2>资料包与本机数据</h2><p>维护好资料和规则后，导出一个资料包发给同学即可。</p><div class="actions"><button class="primary" id="pack-export">导出资料包</button><button id="pack-import">导入资料包 / 旧版规则 JSON</button></div><div class="notice">资料包包含资料正文、自定义规则与维护记录，不包含稿件、审校记录和 API 密钥。导入前预览新增与更新数量；新内容和更新内容统一进入待审，更新前自动备份原资料包。</div><h3>直接保存，长期维护</h3><p class="hint">资料与规则会直接写入数据库，无需另存 HTML。完整备份时，先退出软件，再复制整个“用户数据”文件夹。</p><label>本机数据位置</label><code id="data-path"></code><h3>软件更新</h3><p class="hint">替换“程序”和“运行时”文件夹即可更新功能；保留“用户数据”文件夹。不要在软件运行时替换程序或数据。</p></section></div>
+    </section>
+    <section id="page-help" class="page hidden"><div class="eyebrow">GETTING STARTED</div><h1>使用教程</h1><p class="lead">从资料收录到稿件修改，按顺序完成即可。</p><div class="help-grid"><article class="panel"><span class="step">01</span><h2>先做离线检查</h2><p>粘贴标题和正文，点击“开始离线检查”。逐项查看建议，采纳、忽略或标记已核实，在“修改预览”里复制修改后的文字。</p></article><article class="panel"><span class="step">02</span><h2>收录可靠资料</h2><p>在资料库导入文件、粘贴正文，或点击“保存网页到资料库”读取并预览文章。保存后可离线查看原文、下载已保存原件，再从资料卡片发起“AI 整理全文规则”，支持暂停继续。需要主题搜集时，在规则工作台输入要求。核对发布单位、版本和正文后再收录。支持文字型 PDF、DOCX、TXT、MD；扫描件需先识别文字。</p></article><article class="panel"><span class="step">03</span><h2>按需请 AI 协助</h2><p>先在设置中配置接口。点击“准备 AI 审校”查看将引用的资料，再主动发送。AI 建议须结合引文与语境判断；未找到匹配资料时先补充资料。</p></article><article class="panel"><span class="step">04</span><h2>维护与交接</h2><p>在规则工作台按需联网搜集，逐条核对条件与出处后决定入库。资料更新直接保存；维护记录便于交接，发给其他同学时导出资料包。需要留存稿件时点击“保存记录”，退出软件后可备份用户数据。</p></article></div><div class="notice">未发现问题不等于审核通过。资料检索只提供相关片段，最终发布仍需人工核对。</div></section>
+    <section id="page-credits" class="page hidden" aria-labelledby="credits-title">
+      <div class="eyebrow">CONTRIBUTORS</div><h1 id="credits-title">贡献与致谢</h1><p class="lead">记录项目建设中的指导、建议与具体工作。</p>
+      <div class="credits-project"><span class="credits-code" aria-hidden="true">&lt;/&gt;</span><div><strong>应用经济学院团委宣传部审校工作台</strong><span>项目贡献记录</span></div><span class="credits-count">4 位贡献者</span></div>
+      <ol class="credit-list" aria-label="项目贡献者">
+        <li class="credit-person"><span class="credit-avatar avatar-lsp" aria-hidden="true">LSP</span><div class="credit-content"><div class="credit-heading"><h2>梁尚鹏</h2><span>总体指导</span></div><p>统筹项目建设方向与总体安排，指导重点工作，对项目推进与实施过程给予监督。</p></div></li>
+        <li class="credit-person"><span class="credit-avatar avatar-lyx" aria-hidden="true">LYX</span><div class="credit-content"><div class="credit-heading"><h2>李亚星</h2><span>思路与建议</span></div><p>围绕实际宣传需求提出建设思路，参与功能方案与使用流程的讨论，对迭代版本提供修改意见与优化建议。</p></div></li>
+        <li class="credit-person"><span class="credit-avatar avatar-cyl" aria-hidden="true">CYL</span><div class="credit-content"><div class="credit-heading"><h2>陈颖灵</h2><span>语料线索</span></div><p>收集并转达相关规范资料的网址与语料线索，为规则素材的整理提供参考。</p></div></li>
+        <li class="credit-person"><span class="credit-avatar avatar-zcc" aria-hidden="true">ZCC</span><div class="credit-content"><div class="credit-heading"><h2>朱淳昌</h2><span>实现与维护</span></div><p>负责需求梳理、方案细化与项目落地，组织规则整理和资料入库，完成离线审校、AI 接口及联网规则搜集流程的设计与集成。</p><p>推进代码编写与调试、测试验证和界面交互优化，持续处理运行问题，完成版本迭代、打包交付与维护。</p></div></li>
+      </ol>
+      
+    </section>
+  </div>
+</main>
+<input type="file" id="file-input" accept=".txt,.md,.docx,.pdf" hidden><input type="file" id="pack-input" accept=".json" hidden>
+<dialog id="modal"><form id="modal-form"><div class="modal-heading"><h2 id="modal-title"></h2><button type="button" class="close-modal" aria-label="关闭弹窗">×</button></div><div id="modal-body"></div><p class="form-error" id="modal-error" role="alert"></p><div class="modal-actions"><button type="button" class="close-modal">取消</button><button type="submit" class="primary" id="modal-submit">保存</button></div></form></dialog>
+<div id="toast" role="status" class="hidden"></div>
+</body></html>

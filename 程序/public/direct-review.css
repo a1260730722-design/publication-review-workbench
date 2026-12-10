@@ -1,0 +1,16 @@
+.direct-review-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:24px;align-items:start}
+.direct-review-grid .panel{min-width:0}
+.direct-editor textarea{min-height:380px;font-size:16px;line-height:1.9;resize:vertical}
+.direct-editor .label-row{gap:12px;flex-wrap:wrap}
+#direct-count{font-size:13px;color:var(--muted)}
+.direct-prompt{margin:18px 0;padding:14px 16px;border:1px solid var(--line);border-radius:9px;background:#faf8f4}
+.direct-prompt summary{cursor:pointer;font-size:14px;color:var(--accent)}
+.direct-prompt p{font-size:15px;line-height:1.9;margin:12px 0 0}
+.direct-review-grid .hint{font-size:14px;line-height:1.8}
+.direct-response{white-space:pre-wrap;overflow-wrap:anywhere;font-size:17px;line-height:1.95;color:var(--muted);min-height:260px;padding-top:8px}
+.direct-response.has-result{color:var(--ink,#302c2e)}
+.direct-result-note{border-top:1px solid var(--line);padding-top:16px;margin-top:24px}
+#direct-warning{white-space:pre-wrap}
+#direct-error{border-color:#d7a1a7;color:#8b3948}
+#direct-meta{overflow-wrap:anywhere}
+@media(max-width:1150px){.direct-review-grid{grid-template-columns:1fr}.direct-editor textarea{min-height:280px}}

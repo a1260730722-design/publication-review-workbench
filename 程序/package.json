@@ -1,0 +1,15 @@
+{
+  "name": "campus-publication-review",
+  "version": "2.5.1",
+  "private": true,
+  "description": "应用经济学院团委宣传部审校工作台，本地软件版",
+  "scripts": {
+    "start": "node server.cjs --open",
+    "test": "node --test --test-concurrency=1 test.cjs test-workbench.cjs test-refine.cjs test-collection-pairs.cjs test-startup.cjs test-archive-fulltext.cjs test-clean-baseline.cjs test-party-reminder.cjs test-truncation.cjs test-v25.cjs test-direct-review.cjs"
+  },
+  "dependencies": {
+    "cheerio": "1.2.0",
+    "mammoth": "1.13.0",
+    "pdf-parse": "2.4.5"
+  }
+}
