@@ -92,8 +92,33 @@ function renderResults() {
     return `<article class="finding ${decision}"><div class="finding-top"><span>${esc(f.category)} · ${esc(f.id)}${Number.isInteger(f.start) ? ' · 第' + (fullText().slice(0, f.start).split('\n').length) + '行' : ''}</span><span>${label || (f.id === 'AI' ? '人工判断语境' : f.replacement === null ? '请核实' : '修改建议')}</span></div><div class="finding-words"><del>${esc(f.original)}</del>${f.replacement !== null ? `<span>→</span><ins>${esc(f.replacement)}</ins>` : ''}</div><p>${esc(f.reason)}</p><details><summary>查看依据与适用范围</summary>${citationHTML}</details><div class="finding-actions">${decision ? `<button data-action="decision" data-decision="" data-key="${esc(f.key)}">撤销处理</button>` : `${f.replacement !== null && Number.isInteger(f.start) ? `<button class="primary" data-action="decision" data-decision="accepted" data-key="${esc(f.key)}">采纳建议</button>` : `<button data-action="decision" data-decision="verified" data-key="${esc(f.key)}">标记已核实</button>`}<button data-action="decision" data-decision="ignored" data-key="${esc(f.key)}">忽略</button>`}${Number.isInteger(f.start) ? `<button class="text-button" data-action="locate" data-key="${esc(f.key)}">定位原文</button>` : ''}</div></article>`;
   }).join('');
 }
+function renderCollegeTemplates() {
+  const wrap = $('college-templates'), sec = $('college-templates-section');
+  if (!wrap || !sec) return;
+  const list = model?.templates || [];
+  sec.classList.toggle('hidden', !list.length);
+  wrap.innerHTML = list.map(t => `<article class="panel template-card"><div class="card-top"><span class="pill approved">${esc(t.badge)}</span><span class="meta">${esc(t.department)} · ${esc(t.updated)}</span></div><h3>${esc(t.title)}</h3><p class="template-summary">${esc(t.summary)}</p><ul class="template-highlights">${(t.highlights || []).map(h => `<li>${esc(h)}</li>`).join('')}</ul><div class="card-actions"><button type="button" class="primary" data-action="view-template" data-id="${esc(t.id)}">查看规范与模板</button><a class="template-download" href="${esc(t.downloadUrl)}" download>下载 Word 原件 ↓</a>${t.reviewMode ? `<button type="button" class="text-button" data-action="use-template-review" data-mode="${esc(t.reviewMode)}">按此规范 AI 审稿 →</button>` : ''}</div></article>`).join('');
+}
+async function viewTemplate(id) {
+  const t = await api('/api/template?id=' + encodeURIComponent(id));
+  const body = `<div class="template-modal-meta"><span class="pill approved">${esc(t.badge)}</span><span class="meta">${esc(t.department)} · ${esc(t.updated)} · 原件：${esc(t.fileName)}</span></div><p>${esc(t.summary)}</p><div class="template-modal-tools"><a class="template-download" href="${esc(t.downloadUrl)}" download>下载原版 Word 模板 ↓</a><button type="button" id="copy-template-text">复制规范全文</button>${t.reviewMode ? `<button type="button" class="text-button" id="goto-template-review">去 AI 全文审稿使用此规范 →</button>` : ''}</div><pre class="template-preview">${esc(t.content)}</pre>`;
+  dialog(t.title, body, async () => {}, '关闭');
+  const copyBtn = $('copy-template-text');
+  if (copyBtn) copyBtn.onclick = async () => {
+    try { await navigator.clipboard.writeText(t.content); toast('规范内容已复制'); }
+    catch { toast('浏览器未允许自动复制，请手动选中复制'); }
+  };
+  const gotoBtn = $('goto-template-review');
+  if (gotoBtn) gotoBtn.onclick = () => {
+    $('modal').close();
+    if (typeof window.setDirectReviewMode === 'function') window.setDirectReviewMode(t.reviewMode);
+    navigate('direct-review');
+    toast(`已切换到「AI全文审稿 · ${t.reviewMode === 'college-doc' ? '本院公文规范' : '本院新闻稿规范'}」`);
+  };
+}
 let librarySearchSeq = 0;
 async function renderLibrary() {
+  renderCollegeTemplates();
   const seq = ++librarySearchSeq, query = $('library-search').value.trim(), filter = $('library-filter').value;
   let docs = model.documents;
   if (query) { try { docs = (await api('/api/search?q=' + encodeURIComponent(query))).documents; } catch (e) { toast(e.message); return; } }
@@ -332,6 +357,13 @@ const actions = {
   locate: async el => { const f = work.findings.find(f => f.key === el.dataset.key), titleLen = $('draft-title').value.trim() ? $('draft-title').value.trim().length + 2 : 0; if (f.start < titleLen) { $('draft-title').focus(); $('draft-title').setSelectionRange(f.start, Math.min(f.end, titleLen - 2)); } else { $('draft').focus(); $('draft').setSelectionRange(f.start - titleLen, f.end - titleLen); } },
   'copy-preview': async () => { const s = ReviewEngine.revised(fullText(), work.findings, work.decisions); try { await navigator.clipboard.writeText(s); toast('预览文字已复制'); } catch { throw new Error('浏览器未允许复制，请手动选中预览文字复制'); } },
   'edit-document': async el => editDocument(await api('/api/document?id=' + encodeURIComponent(el.dataset.id))),
+  'view-template': async el => viewTemplate(el.dataset.id),
+  'use-template-review': async el => {
+    const mode = el.dataset.mode || 'general';
+    if (typeof window.setDirectReviewMode === 'function') window.setDirectReviewMode(mode);
+    navigate('direct-review');
+    toast(`已切换到「AI全文审稿 · ${mode === 'college-doc' ? '本院公文规范' : '本院新闻稿规范'}」`);
+  },
   'delete-document': async el => confirmAction('删除资料', '删除资料后，关联自定义规则将退回待审，原有审校记录会保留。', async () => { await api('/api/document/delete', { id: el.dataset.id }); await refresh(true); toast('资料已删除'); }),
   'edit-rule': async el => editRule(model.rules.find(r => r.id === el.dataset.id)),
   'extract-rules': async el => { const d = await api('/api/document?id=' + encodeURIComponent(el.dataset.id)); dialog('AI 整理候选规则', `<p>${esc(d.title)}</p><div class="notice">将向所配置的 AI 接口发送下方段落，可能产生费用。只整理可字面检查的候选对照，返回后不会自动启用。</div><label>本次整理段落（最多18,000字，必须是正文连续原文）</label><textarea name="section" class="document-text" maxlength="18000" required>${esc(d.text.slice(0, 18000))}</textarea>${d.text.length > 18000 ? '<p class="hint">资料较长，当前仅放入前18,000字。可从资料正文另选连续段落，分批整理。</p>' : ''}`, async form => { const r = await api('/api/ai/extract', { id: d.id, section: form.get('section') }); await refresh(true); navigate('rules'); $('rule-filter').value = 'pending'; renderRules(); toast(`已新增${r.created}条待审候选${r.rejected ? `，过滤${r.rejected}条无有效原文对照的结果` : ''}`); }, '联网整理候选规则'); },

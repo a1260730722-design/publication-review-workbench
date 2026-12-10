@@ -10,6 +10,7 @@ const { AI, retrieve } = require('./ai.cjs');
 const { Workbench } = require('./workbench.cjs');
 const { parseFile, fetchDocument } = require('./ingest.cjs');
 const engine = require('./engine.cjs');
+const { getTemplate, templateFilePath, templateSummaries, directReviewModeList } = require('./templates.cjs');
 const APP_ID = 'campus-publication-review-v2';
 async function readJSON(req) {
   const chunks = []; let size = 0;
@@ -27,6 +28,7 @@ function createApp(options = {}) {
     documents: store.list('documents').map(documentSummary),
     rules: store.allRules(), disabled: store.disabled(), ai: ai.config(), checklist: engine.checklist,
     reviews: store.list('reviews').map(r => ({ id: r.id, title: r.title, saved: r.saved, count: r.findings.length })),
+    templates: templateSummaries(), directReviewModes: directReviewModeList(),
     dataDir });
   const routes = {
     'POST /api/document': async b => store.saveDocument(b),
@@ -44,7 +46,7 @@ function createApp(options = {}) {
     'POST /api/ai/test': async () => ai.test(),
     'POST /api/ai/web-test': async () => ai.webTest(),
     'POST /api/ai/review': async b => ai.review(b.text),
-    'POST /api/ai/direct-review': async b => ai.directReview(b.text),
+    'POST /api/ai/direct-review': async b => ai.directReview(b.text, b.mode),
     'POST /api/ai/extract': async b => ai.extract(text(b.id, 80, '资料编号', true), b.section),
     'POST /api/pack/preview': async b => store.importPack(b, false),
     'POST /api/pack/import': async b => store.importPack(b, true),
@@ -101,6 +103,13 @@ function createApp(options = {}) {
         }
         if (u.pathname === '/api/document/original') { const d=store.get('documents',u.searchParams.get('id')||'');if(!d?.archive)throw new Error('本资料没有保存网页原件');res.writeHead(200,{'Content-Type':'application/octet-stream','Content-Disposition':"attachment; filename=original; filename*=UTF-8''"+encodeURIComponent(d.archive.name)});return res.end(Buffer.from(d.archive.raw,'base64')); }
         if (u.pathname === '/api/document') { const d = store.get('documents', u.searchParams.get('id') || ''); if (!d) throw new Error('资料不存在'); return json(res, d); }
+        if (u.pathname === '/api/template') { const t = getTemplate(u.searchParams.get('id') || ''); if (!t) throw new Error('规范模板不存在'); return json(res, { ...t, downloadUrl: '/api/template/download?id=' + encodeURIComponent(t.id) }); }
+        if (u.pathname === '/api/template/download') {
+          const t = getTemplate(u.searchParams.get('id') || ''); if (!t) throw new Error('规范模板不存在');
+          const fp = templateFilePath(t); if (!fs.existsSync(fp)) throw new Error('模板原件文件缺失');
+          res.writeHead(200, { 'Content-Type': 'application/octet-stream', 'Content-Disposition': "attachment; filename=template; filename*=UTF-8''" + encodeURIComponent(t.fileName) });
+          return res.end(fs.readFileSync(fp));
+        }
         if (u.pathname === '/api/review') { const r = store.get('reviews', u.searchParams.get('id') || ''); if (!r) throw new Error('记录不存在'); return json(res, r); }
         if (u.pathname === '/api/pack/export') return json(res, store.exportPack());
         if (u.pathname === '/favicon.ico') { res.writeHead(204); return res.end(); }

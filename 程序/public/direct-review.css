@@ -1,5 +1,13 @@
 .direct-review-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:24px;align-items:start}
 .direct-review-grid .panel{min-width:0}
+.direct-mode-wrap{margin-bottom:18px;padding-bottom:16px;border-bottom:1px solid var(--line)}
+.direct-mode-wrap .label-row{margin-top:0;margin-bottom:10px}
+.direct-mode-desc{font-size:12px;color:var(--muted)}
+.direct-mode-bar{display:flex;gap:10px;flex-wrap:wrap}
+.mode-chip{padding:7px 14px;border-radius:999px;border:1px solid var(--line);background:#faf8f4;color:var(--ink);font-size:13px;line-height:1.4;cursor:pointer;transition:background .15s,border-color .15s,color .15s}
+.mode-chip:hover{background:#f2ebe3;border-color:#d5c1b8}
+.mode-chip.active{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:500}
+.mode-chip.active:hover{background:#732c3b;border-color:#732c3b}
 .direct-editor textarea{min-height:380px;font-size:16px;line-height:1.9;resize:vertical}
 .direct-editor .label-row{gap:12px;flex-wrap:wrap}
 #direct-count{font-size:13px;color:var(--muted)}
