@@ -12,8 +12,14 @@
 .direct-editor .label-row{gap:12px;flex-wrap:wrap}
 #direct-count{font-size:13px;color:var(--muted)}
 .direct-prompt{margin:18px 0;padding:14px 16px;border:1px solid var(--line);border-radius:9px;background:#faf8f4}
-.direct-prompt summary{cursor:pointer;font-size:14px;color:var(--accent)}
-.direct-prompt p{font-size:15px;line-height:1.9;margin:12px 0 0}
+.direct-prompt summary{cursor:pointer;font-size:14px;color:var(--accent);display:flex;align-items:center;justify-content:space-between;gap:10px;list-style:none}
+.direct-prompt summary::-webkit-details-marker{display:none}
+.direct-prompt summary>span:first-child::before{content:"▸ ";font-size:12px}
+.direct-prompt[open] summary>span:first-child::before{content:"▾ "}
+.direct-prompt textarea{min-height:170px;margin-top:12px;font-size:13px;line-height:1.75;background:#fffefb}
+.direct-prompt-actions{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:10px}
+.direct-prompt-actions button{font-size:12px;padding:6px 12px}
+.direct-prompt-actions .hint{margin:0;font-size:12px;line-height:1.5}
 .direct-review-grid .hint{font-size:14px;line-height:1.8}
 .direct-response{white-space:pre-wrap;overflow-wrap:anywhere;font-size:17px;line-height:1.95;color:var(--muted);min-height:260px;padding-top:8px}
 .direct-response.has-result{color:var(--ink,#302c2e)}

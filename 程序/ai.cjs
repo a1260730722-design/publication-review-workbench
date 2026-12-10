@@ -1,6 +1,6 @@
 'use strict';
 const { text } = require('./store.cjs');
-const { getDirectReviewMode } = require('./templates.cjs');
+const { getDirectReviewMode, buildDirectReviewSystemPrompt } = require('./templates.cjs');
 const { limitedBody, publicURL } = require('./ingest.cjs');
 const { protect } = require('./secrets.cjs');
 function tokens(value) {
@@ -176,17 +176,20 @@ class AI {
     } finally { this.busy = false; }
   }
   async test() { const r = await this.call('只返回JSON对象 {"ok":true}，不要其他文字。', { task: '接口连接测试' }); return { ok: r.data.ok === true, model: r.model, usage: r.usage }; }
-  async directReview(draft, modeId = 'general') {
+  async directReview(draft, modeId = 'general', customPrompt = '') {
     text(draft, 50000, '稿件', true);
     if (this.busy) throw new Error('已有AI任务进行中，请等待完成');
     const c = this._settings();
     if (!c?.key) throw new Error('请先在“设置与更新”中填写并保存 DeepSeek API 密钥');
     const mode = getDirectReviewMode(modeId);
+    const savedPrompts = this.store.get('settings', 'directReviewPrompts') || {};
+    const override = typeof customPrompt === 'string' && customPrompt.trim() ? text(customPrompt, 8000, '审稿提示词', true) : (savedPrompts[mode.id] || '');
+    const systemPrompt = buildDirectReviewSystemPrompt(mode.id, override);
     const endpoint = this.endpoint(c.baseURL);
     this.busy = true;
     try {
       const body = { model: c.model, messages: [
-        { role: 'system', content: mode.systemPrompt },
+        { role: 'system', content: systemPrompt },
         { role: 'user', content: draft }
       ], temperature: 0.1, max_tokens: c.maxTokens, stream: false, thinking: { type: 'disabled' } };
       const result = await this.request(endpoint, c.key, body, { label: 'AI审稿' });

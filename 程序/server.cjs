@@ -10,7 +10,7 @@ const { AI, retrieve } = require('./ai.cjs');
 const { Workbench } = require('./workbench.cjs');
 const { parseFile, fetchDocument } = require('./ingest.cjs');
 const engine = require('./engine.cjs');
-const { getTemplate, templateFilePath, templateSummaries, directReviewModeList } = require('./templates.cjs');
+const { getTemplate, templateFilePath, templateSummaries, directReviewModeList, getDirectReviewMode } = require('./templates.cjs');
 const APP_ID = 'campus-publication-review-v2';
 async function readJSON(req) {
   const chunks = []; let size = 0;
@@ -28,7 +28,7 @@ function createApp(options = {}) {
     documents: store.list('documents').map(documentSummary),
     rules: store.allRules(), disabled: store.disabled(), ai: ai.config(), checklist: engine.checklist,
     reviews: store.list('reviews').map(r => ({ id: r.id, title: r.title, saved: r.saved, count: r.findings.length })),
-    templates: templateSummaries(), directReviewModes: directReviewModeList(),
+    templates: templateSummaries(), directReviewModes: directReviewModeList(store.get('settings', 'directReviewPrompts') || {}),
     dataDir });
   const routes = {
     'POST /api/document': async b => store.saveDocument(b),
@@ -46,7 +46,17 @@ function createApp(options = {}) {
     'POST /api/ai/test': async () => ai.test(),
     'POST /api/ai/web-test': async () => ai.webTest(),
     'POST /api/ai/review': async b => ai.review(b.text),
-    'POST /api/ai/direct-review': async b => ai.directReview(b.text, b.mode),
+    'POST /api/ai/direct-review': async b => ai.directReview(b.text, b.mode, b.prompt),
+    'POST /api/ai/direct-review/prompt': async b => {
+      const mode = getDirectReviewMode(b.mode);
+      const saved = { ...(store.get('settings', 'directReviewPrompts') || {}) };
+      const next = b.reset ? '' : text(typeof b.prompt === 'string' ? b.prompt : '', 8000, '审稿提示词');
+      if (!next || next === mode.defaultPrompt) delete saved[mode.id];
+      else saved[mode.id] = next;
+      store.put('settings', 'directReviewPrompts', saved);
+      store.audit('维护审稿提示词', { note: `${mode.label}：${!next || next === mode.defaultPrompt ? '已恢复默认提示词' : '已更新自定义提示词'}` });
+      return { directReviewModes: directReviewModeList(saved) };
+    },
     'POST /api/ai/extract': async b => ai.extract(text(b.id, 80, '资料编号', true), b.section),
     'POST /api/pack/preview': async b => store.importPack(b, false),
     'POST /api/pack/import': async b => store.importPack(b, true),

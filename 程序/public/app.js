@@ -56,6 +56,7 @@ async function refresh(clear = false) {
   $('web-key').value = ''; $('web-clear-key').checked = false; $('web-key-state').textContent = model.ai.web?.hasKey ? '搜索密钥已保存，请联网测试验证。' : '尚未配置可用的搜索密钥；可选用同一聊天密钥。'; renderSearchKey();
   $('data-path').textContent = model.dataDir;
   if (page === 'library') renderLibrary(); if (isRulesPage(page)) renderRules(); if (page === 'history') renderHistory();
+  if (typeof window.syncDirectReviewModes === 'function') window.syncDirectReviewModes();
   if (page === 'workbench') await loadWorkbench();
 }
 function empty(title, note, symbol = '—') { return `<div class="empty"><div><div class="empty-symbol">${esc(symbol)}</div><strong>${esc(title)}</strong>${esc(note)}</div></div>`; }
