@@ -5,13 +5,13 @@ const ruleViews = { rules: { q: '', filter: 'all' }, 'context-rules': { q: '', f
 const isRulesPage = value => value === 'rules' || value === 'context-rules';
 let model, page = 'review', resultTab = 'findings', fileMode = 'source', searchTimer;
 const work = { findings: [], decisions: {}, references: [], checked: false, aiNote: '', recordId: null };
-const labels = { review: '稿件审校', 'direct-review': 'AI全文审稿', library: '资料库', rules: '离线规则库', 'context-rules': '语境规则库', workbench: '规则工作台', history: '审校记录', settings: '设置与更新', help: '使用教程', credits: '项目作者与协作' };
+const labels = { review: '稿件审校', 'direct-review': 'AI全文审稿', library: '资料库', rules: '离线规则库', 'context-rules': '语境规则库', workbench: '规则工作台', history: '审校记录', settings: '设置与更新', help: '使用教程' };
 let workbench = { jobs: [], candidates: [], sites: [], busyJobId: null }, maintenance = { logs: [], actor: '' }, workbenchTab = 'collect', workbenchTimer, workbenchSeq = 0;
 const jobLabels = { queued: '等待开始', running: '正在搜集', complete: '搜集完成', completed: '搜集完成', done: '搜集完成', cancelled: '已取消', failed: '搜集未完成', interrupted: '已中断', paused: '已暂停，可继续' };
 const candidateLabels = { pending: '待人工审核', approved: '已批准入库', rejected: '已驳回', refined: '已提炼，保留原记录' };
 const isJobRunning = job => job && ['queued', 'running', 'cancelling'].includes(job.status);
 const dateText = value => { const d = new Date(value); return Number.isNaN(d.getTime()) ? '' : d.toLocaleString('zh-CN'); };
-function toast(message) { $('toast').textContent = message; $('toast').classList.remove('hidden'); clearTimeout(toast.timer); toast.timer = setTimeout(() => $('toast').classList.add('hidden'), 5500); }
+function toast(message) { $('toast').textContent = message; $('toast').classList.remove('hidden'); clearTimeout(toast.timer); toast.timer = setTimeout(() => $('toast').classList.add('hidden'), 3500); }
 function showCloudLogin(msg = '') {
   const box = $('cloud-login');
   if (!box) return;
@@ -27,6 +27,7 @@ function hideCloudLogin() {
 function applyRoleUI() {
   const cloud = !!model?.cloudMode;
   const role = model?.role || 'admin';
+  const readonly = cloud && role !== 'admin';
   document.body.dataset.cloud = cloud ? '1' : '0';
   document.body.dataset.role = role;
   const badge = $('env-badge');
@@ -37,6 +38,15 @@ function applyRoleUI() {
   }
   $('quit')?.classList.toggle('hidden', cloud);
   $('cloud-logout')?.classList.toggle('hidden', !cloud);
+  for (const el of document.querySelectorAll('.member-readonly-banner')) el.classList.toggle('hidden', !readonly);
+  for (const sel of ['#collection-form input, #collection-form textarea, #collection-form select, #collection-form button', '#maintenance-form input, #maintenance-form textarea, #maintenance-form button', '#ai-settings input, #ai-settings select, #ai-settings button']) {
+    for (const el of document.querySelectorAll(sel)) el.disabled = readonly;
+  }
+  if ($('templates-shelf-meta')) $('templates-shelf-meta').textContent = cloud ? '云端内置 · 随时可看可下载' : '本机内置 · 断网可看可下载';
+  if ($('archive-intro-text')) $('archive-intro-text').textContent = cloud ? '资料由管理员统一维护，全员实时共享。管理员可选择资料发起“AI 整理全文规则”，审核后全员生效。' : '网页和文件保存在本机，断网也能查看。选择一份资料，点击“AI 整理全文规则”；逐段保存进度，审核后才生效。';
+  if ($('key-security-hint')) $('key-security-hint').textContent = cloud ? '密钥由云端后台安全托管，网页端与 GitHub 均不暴露明文。联网测试和搜集均可能产生费用。' : '密钥由 Windows 当前账号加密保存在本机，不会进入资料包或审校报告。换电脑后需重新填写。联网测试和搜集均可能产生费用。';
+  if ($('data-save-hint')) $('data-save-hint').textContent = cloud ? '云端免费托管版在休眠重启后可能会还原在线临时改动；长期保留的规则与模板建议同步至 GitHub 仓库。迁至独立云服务器后支持永久持久化存储。' : '资料与规则会直接写入数据库，无需另存 HTML。完整备份时，先退出软件，再复制整个“用户数据”文件夹。';
+  if ($('software-update-hint')) $('software-update-hint').textContent = cloud ? '已绑定 GitHub 仓库，推送更新后云端网站会自动重建并同步给全员，无需手动分发安装包。' : '替换“程序”和“运行时”文件夹即可更新功能；保留“用户数据”文件夹。不要在软件运行时替换程序或数据。';
 }
 async function api(url, body) {
   const options = { headers: {}, credentials: 'same-origin' };
@@ -206,9 +216,10 @@ function renderRules() {
   const builtin = $('rule-filter').querySelector('option[value="builtin"]'); builtin.disabled = context;
   if (context && filter === 'builtin') $('rule-filter').value = 'all';
   const rules = ReviewViewState.rulesForPage(model.rules, page).filter(r => (!q || JSON.stringify(r).toLowerCase().includes(q)) && (filter === 'all' || (filter === 'pending' ? r.status === 'pending' : filter === 'custom' ? r.id.startsWith('C_') : filter === 'ai' ? r.kind === 'ai' : !r.id.startsWith('C_'))));
+  const readonly = !!model?.cloudMode && model?.role !== 'admin';
   $('rule-list').innerHTML = rules.length ? rules.map(r => {
     const custom = r.id.startsWith('C_'), off = model.disabled.includes(r.id), blocked = custom && (r.status !== 'approved' || !ruleSourcesReady(r));
-    return `<article class="panel rule-row"><div>${custom&&r.concrete?ruleExpression(r):`<h2>${esc(r.find ? r.find + (r.kind === 'ai' ? '' : ' → ' + (r.replacement === null ? '人工核实' : r.replacement)) : r.name)}</h2>`}<p>${esc(r.reason || r.scope)}</p><details><summary>依据与适用范围</summary><p>${esc(r.scope)}</p>${r.kind === 'ai' ? '<p>仅供联网 AI 审校按条件判断，不参与离线全文替换。</p>' : ''}${ruleSources(r)}</details><div class="rule-meta"><span>${esc(r.id)} · ${esc(r.category)}</span><span class="pill ${r.kind === 'ai' ? 'semantic' : ''}">${r.kind === 'ai' ? 'AI 语境规则' : custom ? '离线文字规则' : '内置规则'}</span>${custom ? `<span class="pill ${r.status === 'pending' ? 'pending' : 'approved'}">${r.status === 'pending' ? '待审候选' : blocked ? '关联资料未启用' : '已审定'}</span>` : ''}</div></div><div class="rule-controls">${custom ? `<button class="text-button" data-action="edit-rule" data-id="${esc(r.id)}">审阅 / 编辑</button>` : ''}<label class="check"><input type="checkbox" data-toggle-rule="${esc(r.id)}" ${!off && !blocked ? 'checked' : ''} ${blocked ? 'disabled' : ''}>启用</label></div></article>`;
+    return `<article class="panel rule-row"><div>${custom&&r.concrete?ruleExpression(r):`<h2>${esc(r.find ? r.find + (r.kind === 'ai' ? '' : ' → ' + (r.replacement === null ? '人工核实' : r.replacement)) : r.name)}</h2>`}<p>${esc(r.reason || r.scope)}</p><details><summary>依据与适用范围</summary><p>${esc(r.scope)}</p>${r.kind === 'ai' ? '<p>仅供联网 AI 审校按条件判断，不参与离线全文替换。</p>' : ''}${ruleSources(r)}</details><div class="rule-meta"><span>${esc(r.id)} · ${esc(r.category)}</span><span class="pill ${r.kind === 'ai' ? 'semantic' : ''}">${r.kind === 'ai' ? 'AI 语境规则' : custom ? '离线文字规则' : '内置规则'}</span>${custom ? `<span class="pill ${r.status === 'pending' ? 'pending' : 'approved'}">${r.status === 'pending' ? '待审候选' : blocked ? '关联资料未启用' : '已审定'}</span>` : ''}</div></div><div class="rule-controls">${custom ? `<button class="text-button" data-action="edit-rule" data-id="${esc(r.id)}">审阅 / 编辑</button>` : ''}<label class="check"><input type="checkbox" data-toggle-rule="${esc(r.id)}" ${!off && !blocked ? 'checked' : ''} ${blocked || readonly ? 'disabled' : ''}>启用</label></div></article>`;
   }).join('') : empty('没有匹配的规则', '候选规则先核对依据，再设为已审定。');
 }
 function renderHistory() {
@@ -365,7 +376,7 @@ async function prepareAI() {
 function exportReport() {
   if (!work.checked) throw new Error('请先检查稿件再导出报告');
   const rows = work.findings.map(f => `<tr><td>${esc(f.original)}</td><td>${esc(f.replacement || '请人工核实')}</td><td>${esc(f.reason)}</td><td>${esc({ accepted: '已采纳', ignored: '已忽略', verified: '已核实' }[work.decisions[f.key]] || '待处理')}</td><td>${f.citations?.map(c => `${esc(c.title)}<blockquote>${esc(c.quote)}</blockquote>${link(c.url)}`).join('') || esc(f.source?.label || '') + ' ' + link(f.source?.url)}</td></tr>`).join('');
-  const body = `<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; img-src 'none'; base-uri 'none'"><title>新闻稿审校报告</title><style>body{font:14px/1.8 'Microsoft YaHei',sans-serif;max-width:1100px;padding:40px;margin:auto;color:#302c2e}h1{font-size:25px}table{border-collapse:collapse;width:100%;font-size:12px}td,th{border:1px solid #ddd;padding:12px;text-align:left;vertical-align:top;overflow-wrap:anywhere}pre{white-space:pre-wrap;background:#faf7f2;padding:20px}blockquote{margin:8px 0;border-left:2px solid #aaa;padding:8px}a{color:#8b3948}</style><h1>应用经济学院团委宣传部审查工具 · 审校报告</h1><p>${esc(new Date().toLocaleString('zh-CN'))} · 贡献者：朱淳昌</p><p>本报告为初校记录，不代表审核通过。</p><h2>原稿</h2><pre>${esc(fullText())}</pre><h2>处理清单</h2><table><tr><th>原文</th><th>建议</th><th>说明</th><th>处理</th><th>依据</th></tr>${rows}</table><p>${esc(work.aiNote)}</p><h2>采纳后的预览</h2><pre>${esc(ReviewEngine.revised(fullText(), work.findings, work.decisions))}</pre></html>`;
+  const body = `<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; img-src 'none'; base-uri 'none'"><title>新闻稿审校报告</title><style>body{font:14px/1.8 'Microsoft YaHei',sans-serif;max-width:1100px;padding:40px;margin:auto;color:#302c2e}h1{font-size:25px}table{border-collapse:collapse;width:100%;font-size:12px}td,th{border:1px solid #ddd;padding:12px;text-align:left;vertical-align:top;overflow-wrap:anywhere}pre{white-space:pre-wrap;background:#faf7f2;padding:20px}blockquote{margin:8px 0;border-left:2px solid #aaa;padding:8px}a{color:#8b3948}</style><h1>应用经济学院团委宣传部审校工作台 · 审校报告</h1><p>${esc(new Date().toLocaleString('zh-CN'))}</p><p>本报告为初校记录，不代表审核通过。</p><h2>原稿</h2><pre>${esc(fullText())}</pre><h2>处理清单</h2><table><tr><th>原文</th><th>建议</th><th>说明</th><th>处理</th><th>依据</th></tr>${rows}</table><p>${esc(work.aiNote)}</p><h2>采纳后的预览</h2><pre>${esc(ReviewEngine.revised(fullText(), work.findings, work.decisions))}</pre></html>`;
   download('新闻稿审校报告.html', body, 'text/html;charset=utf-8');
 }
 const actions = {
@@ -413,6 +424,13 @@ document.addEventListener('change', e => { const id = e.target.dataset.toggleRul
 $('draft').addEventListener('input', invalidate); $('draft-title').addEventListener('input', invalidate);
 $('scan').onclick = () => busy($('scan'), async () => { const draft = fullText(), r = await api('/api/scan', { text: draft }); if (fullText() !== draft) throw new Error('稿件已改动，请重新检查'); work.findings = r.findings; work.decisions = {}; work.checked = true; work.aiNote = ''; work.references = []; resultTab = 'findings'; renderResults(); }, '正在检查…').catch(e => toast(e.message));
 $('prepare-ai').onclick = () => prepareAI().catch(e => toast(e.message));
+if ($('send-to-direct')) $('send-to-direct').onclick = () => {
+  const content = fullText().trim();
+  if (!content) { toast('请先放入稿件，再发送到 AI 全文审稿'); $('draft').focus(); return; }
+  if (typeof window.loadDraftIntoDirectReview === 'function') window.loadDraftIntoDirectReview(content);
+  navigate('direct-review');
+  toast('已带入当前稿件，选择审稿标准后即可发送');
+};
 $('source-webpage').onclick = openWebpageImport;
 $('candidate-batch-approve').onclick=()=>batchCandidates('approved');$('candidate-batch-reject').onclick=()=>batchCandidates('rejected');
 $('candidate-select-all').onchange=e=>{selectedCandidates=new Set(e.target.checked?[...document.querySelectorAll('[data-candidate-select]')].slice(0,100).map(x=>x.dataset.candidateSelect):[]);renderCandidates();};

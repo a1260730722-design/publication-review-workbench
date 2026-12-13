@@ -131,6 +131,13 @@
   }
   window.setDirectReviewMode = setMode;
   window.syncDirectReviewModes = () => render();
+  window.loadDraftIntoDirectReview = text => {
+    if (sending || importing) return;
+    draft.value = String(text || '');
+    error();
+    $('direct-status').textContent = '已从「稿件审校」带入稿件，请选择审稿标准后点击“发送给 AI 审稿”。';
+    render();
+  };
 
   if (modeBar) {
     modeBar.addEventListener('click', e => {

@@ -21,7 +21,9 @@
 .template-preview{white-space:pre-wrap;overflow-wrap:anywhere;font:13px/1.9 "Microsoft YaHei",sans-serif;background:#faf8f3;border:1px solid var(--line);border-radius:8px;padding:16px;max-height:48vh;overflow:auto;margin:0;color:var(--ink)}
 @media(max-width:940px){.template-grid{grid-template-columns:1fr}}
 
-.cloud-login{position:fixed;inset:0;z-index:100;background:rgba(48,42,46,.52);backdrop-filter:blur(5px);display:grid;place-items:center;padding:24px}
+#toast{pointer-events:none}
+.cloud-login{position:fixed;inset:0;z-index:100;background:rgba(247,245,240,.96);backdrop-filter:blur(6px);display:grid;place-items:center;padding:24px}
+.member-readonly-banner{border-color:#d8c8bc;background:#faf4ec;color:#735b4c}
 .cloud-login-card{width:min(460px,100%);padding:34px 32px;border-radius:16px;box-shadow:0 24px 80px rgba(48,42,46,.28)}
 .cloud-login-card h1{font-size:24px;margin-bottom:10px}
 .cloud-login-card .lead{margin-bottom:20px}
