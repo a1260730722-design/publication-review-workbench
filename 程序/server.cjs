@@ -61,14 +61,17 @@ function createApp(options = {}) {
   const workbench = new Workbench(store, ai);
 
   const token = crypto.randomBytes(32).toString('hex');
-  const adminPass = (options.adminPasscode ?? process.env.ADMIN_PASSCODE ?? (cloudMode ? 'admin123' : '')).trim();
-  const memberPass = (options.memberPasscode ?? process.env.MEMBER_PASSCODE ?? (cloudMode ? 'member123' : '')).trim();
+  const configuredAdminPass = (options.adminPasscode ?? process.env.ADMIN_PASSCODE ?? '').trim();
+  const generatedAdminPass = cloudMode && !configuredAdminPass ? crypto.randomBytes(12).toString('base64url') : '';
+  const adminPass = configuredAdminPass || generatedAdminPass;
+  const memberPass = (options.memberPasscode ?? process.env.MEMBER_PASSCODE ?? '').trim();
   const signingSecret = crypto.createHash('sha256')
     .update('campus-review-session:' + (process.env.APP_SECRET || adminPass || token))
     .digest();
 
   let origin = '', closing = false;
   const loginAttempts = new Map();
+  let globalLoginAttempts = [];
 
   const cookieName = () => cloudMode ? 'review_cloud_session' : 'review_' + new URL(origin).port;
   const json = (res, value, status = 200) => { res.writeHead(status, { 'Content-Type': 'application/json; charset=utf-8' }); res.end(JSON.stringify(value)); };
@@ -118,10 +121,22 @@ function createApp(options = {}) {
   function checkLoginRate(req) {
     const ip = String(req.headers['x-forwarded-for'] || req.socket.remoteAddress || 'unknown').split(',')[0].trim();
     const t = Date.now();
+    // 1) 全站总限流兜底（防伪造 X-Forwarded-For 绕过单 IP 限制）
+    globalLoginAttempts = globalLoginAttempts.filter(x => t - x < 60000);
+    if (globalLoginAttempts.length >= 60) throw new Error('当前登录验证过于频繁，请 1 分钟后再试');
+    // 2) 定期清理过期 IP 记录，防止长期运行内存膨胀
+    if (loginAttempts.size > 500) {
+      for (const [k, v] of loginAttempts) {
+        const fresh = v.filter(x => t - x < 60000);
+        if (fresh.length) loginAttempts.set(k, fresh); else loginAttempts.delete(k);
+      }
+      if (loginAttempts.size > 1000) loginAttempts.clear();
+    }
     const list = (loginAttempts.get(ip) || []).filter(x => t - x < 60000);
     if (list.length >= 20) throw new Error('尝试过于频繁，请 1 分钟后再试');
     list.push(t);
     loginAttempts.set(ip, list);
+    globalLoginAttempts.push(t);
   }
 
   const state = (session) => ({
@@ -326,7 +341,7 @@ function createApp(options = {}) {
     return { origin, token, url: cloudMode ? origin : (origin + '/launch/' + token), cookieName: cookieName(), port: actualPort, cloudMode };
   }
   async function close() { if (closing) return; closing = true; await workbench.close(); await new Promise(r => server.close(r)); store.close(); options.onClose?.(); }
-  return { server, store, ai, workbench, listen, close, state };
+  return { server, store, ai, workbench, listen, close, state, generatedAdminPass };
 }
 
 function openBrowser(url) { const p = spawn('rundll32.exe', ['url.dll,FileProtocolHandler', url], { detached: true, stdio: 'ignore', windowsHide: true }); p.on('error', () => {}); p.unref(); }
@@ -356,8 +371,10 @@ async function main() {
     const app = createApp({ dataDir, cloud: true });
     await app.listen(port, host);
     console.log(`[CloudMode] 审校工作台已启动: http://${host}:${port}`);
-    if (!process.env.ADMIN_PASSCODE || !process.env.MEMBER_PASSCODE) {
-      console.log('[CloudMode] 提示：尚未通过环境变量设置 ADMIN_PASSCODE / MEMBER_PASSCODE，当前使用默认演示口令，请在云端后台及时修改。');
+    if (app.generatedAdminPass) {
+      console.log(`[CloudMode] 未配置 ADMIN_PASSCODE，已生成本次运行临时随机管理员口令：${app.generatedAdminPass}（建议在云端环境变量中固定设置 ADMIN_PASSCODE 与 MEMBER_PASSCODE）`);
+    } else if (!process.env.MEMBER_PASSCODE) {
+      console.log('[CloudMode] 提示：未配置 MEMBER_PASSCODE，当前仅开放管理员口令登录。');
     }
     const shutdown = () => app.close().finally(() => process.exit(0));
     process.once('SIGTERM', shutdown);
