@@ -5,18 +5,47 @@ const ruleViews = { rules: { q: '', filter: 'all' }, 'context-rules': { q: '', f
 const isRulesPage = value => value === 'rules' || value === 'context-rules';
 let model, page = 'review', resultTab = 'findings', fileMode = 'source', searchTimer;
 const work = { findings: [], decisions: {}, references: [], checked: false, aiNote: '', recordId: null };
-const labels = { review: '稿件审校', 'direct-review': 'AI全文审稿', library: '资料库', rules: '离线规则库', 'context-rules': '语境规则库', workbench: '规则工作台', history: '审校记录', settings: '设置与更新', help: '使用教程', credits: '贡献与致谢' };
+const labels = { review: '稿件审校', 'direct-review': 'AI全文审稿', library: '资料库', rules: '离线规则库', 'context-rules': '语境规则库', workbench: '规则工作台', history: '审校记录', settings: '设置与更新', help: '使用教程', credits: '项目作者与协作' };
 let workbench = { jobs: [], candidates: [], sites: [], busyJobId: null }, maintenance = { logs: [], actor: '' }, workbenchTab = 'collect', workbenchTimer, workbenchSeq = 0;
 const jobLabels = { queued: '等待开始', running: '正在搜集', complete: '搜集完成', completed: '搜集完成', done: '搜集完成', cancelled: '已取消', failed: '搜集未完成', interrupted: '已中断', paused: '已暂停，可继续' };
 const candidateLabels = { pending: '待人工审核', approved: '已批准入库', rejected: '已驳回', refined: '已提炼，保留原记录' };
 const isJobRunning = job => job && ['queued', 'running', 'cancelling'].includes(job.status);
 const dateText = value => { const d = new Date(value); return Number.isNaN(d.getTime()) ? '' : d.toLocaleString('zh-CN'); };
 function toast(message) { $('toast').textContent = message; $('toast').classList.remove('hidden'); clearTimeout(toast.timer); toast.timer = setTimeout(() => $('toast').classList.add('hidden'), 5500); }
+function showCloudLogin(msg = '') {
+  const box = $('cloud-login');
+  if (!box) return;
+  box.classList.remove('hidden');
+  $('cloud-login-error').textContent = msg;
+  setTimeout(() => $('cloud-passcode')?.focus(), 30);
+}
+function hideCloudLogin() {
+  $('cloud-login')?.classList.add('hidden');
+  if ($('cloud-passcode')) $('cloud-passcode').value = '';
+  if ($('cloud-login-error')) $('cloud-login-error').textContent = '';
+}
+function applyRoleUI() {
+  const cloud = !!model?.cloudMode;
+  const role = model?.role || 'admin';
+  document.body.dataset.cloud = cloud ? '1' : '0';
+  document.body.dataset.role = role;
+  const badge = $('env-badge');
+  if (badge) {
+    badge.innerHTML = cloud
+      ? `<i></i>云端共享 · ${role === 'admin' ? '管理员模式' : '部员模式'}`
+      : '<i></i>本机保存 · AI 按需联网';
+  }
+  $('quit')?.classList.toggle('hidden', cloud);
+  $('cloud-logout')?.classList.toggle('hidden', !cloud);
+}
 async function api(url, body) {
   const options = { headers: {}, credentials: 'same-origin' };
-  if (body !== undefined) { options.method = 'POST'; options.headers = { 'Content-Type': 'application/json', 'X-Review-Token': model.csrf }; options.body = JSON.stringify(body); }
-  let response; try { response = await fetch(url, options); } catch { throw new Error('软件连接已断开，请双击启动器重新打开'); }
-  const data = await response.json(); if (!response.ok) throw new Error(data.error || '操作失败'); return data;
+  if (body !== undefined) { options.method = 'POST'; options.headers = { 'Content-Type': 'application/json', ...(model?.csrf ? { 'X-Review-Token': model.csrf } : {}) }; options.body = JSON.stringify(body); }
+  let response; try { response = await fetch(url, options); } catch { throw new Error(model?.cloudMode ? '网络连接中断，请刷新页面重试' : '软件连接已断开，请双击启动器重新打开'); }
+  const data = await response.json();
+  if (response.status === 401 && data.authRequired) { showCloudLogin(); throw Object.assign(new Error(data.error || '请先输入部门口令登录'), { authRequired: true }); }
+  if (!response.ok) throw new Error(data.error || '操作失败');
+  return data;
 }
 async function busy(button, fn, message = '处理中…') {
   const old = button.textContent; button.disabled = true; button.textContent = message;
@@ -42,6 +71,8 @@ function navigate(value) {
 }
 async function refresh(clear = false) {
   model = await api('/api/state');
+  hideCloudLogin();
+  applyRoleUI();
   if (clear) invalidate();
   const approved = model.documents.filter(d => d.status === 'approved').length;
   const active = model.rules.filter(r => !model.disabled.includes(r.id) && (!r.id.startsWith('C_') || (r.status === 'approved' && ruleSourcesReady(r)))), semantic = active.filter(r => r.kind === 'ai').length;
@@ -50,7 +81,7 @@ async function refresh(clear = false) {
   $('rules-badge').textContent = model.rules.filter(r => r.kind !== 'ai' && r.status === 'pending').length || '';
   $('context-rules-badge').textContent = model.rules.filter(r => r.kind === 'ai' && r.status === 'pending').length || '';
   $('ai-url').value = model.ai.baseURL; $('ai-model').value = model.ai.model; $('ai-tokens').value = model.ai.maxTokens;
-  $('ai-key').value = ''; $('clear-key').checked = false; $('key-state').textContent = model.ai.hasKey ? '已保存加密密钥；留空可继续使用。' : '尚未配置密钥。';
+  $('ai-key').value = ''; $('clear-key').checked = false; $('key-state').textContent = model.ai.keyFromEnv ? '已通过云端环境变量配置密钥（安全托管，不显示明文）。' : model.ai.hasKey ? '已保存加密密钥；留空可继续使用。' : '尚未配置密钥。';
   $('ai-provider').value = 'deepseek'; $('ai-json').checked = true;
   $('web-url').value = model.ai.web?.baseURL || 'https://api.deepseek.com/v1/tools'; $('web-reuse').checked = model.ai.web?.reuseChatKey !== false;
   $('web-key').value = ''; $('web-clear-key').checked = false; $('web-key-state').textContent = model.ai.web?.hasKey ? '搜索密钥已保存，请联网测试验证。' : '尚未配置可用的搜索密钥；可选用同一聊天密钥。'; renderSearchKey();
@@ -424,5 +455,24 @@ $('pack-input').onchange = async e => {
   } catch (e) { toast(e.message); }
 };
 $('quit').onclick = () => confirmAction('退出软件', '未保存记录的稿件将在退出后丢失。资料和规则已经直接保存。', async () => { clearTimeout(workbenchTimer); workbenchSeq++; await api('/api/shutdown', {}); $('modal').close(); document.body.innerHTML = '<main class="shutdown"><div class="content"><h1>软件已退出</h1><p>可以关闭这个标签页。下次双击启动器即可继续使用。</p></div></main>'; }, '退出软件');
+if ($('cloud-logout')) $('cloud-logout').onclick = async () => {
+  try { await fetch('/api/auth/logout', { method: 'POST', credentials: 'same-origin' }); } catch {}
+  model = null; clearTimeout(workbenchTimer); workbenchSeq++; showCloudLogin('已退出当前身份，可重新输入口令登录。');
+};
+if ($('cloud-login-form')) $('cloud-login-form').onsubmit = async e => {
+  e.preventDefault();
+  const btn = $('cloud-login-submit'), code = $('cloud-passcode').value.trim();
+  if (!code) { $('cloud-login-error').textContent = '请输入访问口令'; return; }
+  $('cloud-login-error').textContent = '';
+  btn.disabled = true; btn.textContent = '正在验证…';
+  try {
+    const r = await fetch('/api/auth/login', { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ passcode: code }) });
+    const data = await r.json();
+    if (!r.ok) throw new Error(data.error || '口令验证失败');
+    await refresh(); renderResults();
+    toast(`已进入${data.role === 'admin' ? '管理员模式' : '部员模式'}`);
+  } catch (err) { $('cloud-login-error').textContent = err.message; }
+  finally { btn.disabled = false; btn.textContent = '验证并进入工作台 →'; }
+};
 window.addEventListener('pagehide', () => { clearTimeout(workbenchTimer); workbenchSeq++; });
-refresh().then(renderResults).catch(e => { $('result-body').innerHTML = empty('软件未能连接', e.message); toast(e.message); });
+refresh().then(renderResults).catch(e => { if (e.authRequired) return; $('result-body').innerHTML = empty('软件未能连接', e.message); toast(e.message); });

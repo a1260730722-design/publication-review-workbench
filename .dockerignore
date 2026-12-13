@@ -1,0 +1,10 @@
+.git
+.gitignore
+_cache
+用户数据
+运行时
+启动审查工具.exe
+程序/node_modules
+*.zip
+*.log
+.env

@@ -1,0 +1,18 @@
+services:
+  - type: web
+    name: campus-publication-review
+    runtime: docker
+    plan: free
+    envVars:
+      - key: CLOUD_MODE
+        value: "1"
+      - key: PORT
+        value: "7860"
+      - key: MEMBER_PASSCODE
+        sync: false
+      - key: ADMIN_PASSCODE
+        sync: false
+      - key: DEEPSEEK_API_KEY
+        sync: false
+      - key: DEEPSEEK_MODEL
+        value: "deepseek-chat"

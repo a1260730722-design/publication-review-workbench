@@ -20,3 +20,23 @@
 .template-modal-tools{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:14px 0}
 .template-preview{white-space:pre-wrap;overflow-wrap:anywhere;font:13px/1.9 "Microsoft YaHei",sans-serif;background:#faf8f3;border:1px solid var(--line);border-radius:8px;padding:16px;max-height:48vh;overflow:auto;margin:0;color:var(--ink)}
 @media(max-width:940px){.template-grid{grid-template-columns:1fr}}
+
+.cloud-login{position:fixed;inset:0;z-index:100;background:rgba(48,42,46,.52);backdrop-filter:blur(5px);display:grid;place-items:center;padding:24px}
+.cloud-login-card{width:min(460px,100%);padding:34px 32px;border-radius:16px;box-shadow:0 24px 80px rgba(48,42,46,.28)}
+.cloud-login-card h1{font-size:24px;margin-bottom:10px}
+.cloud-login-card .lead{margin-bottom:20px}
+.cloud-login-card .primary{width:100%;margin-top:14px;padding:11px 16px}
+.cloud-login-card .hint{margin:16px 0 0}
+body[data-role="member"] #source-webpage,
+body[data-role="member"] #source-file,
+body[data-role="member"] #source-new,
+body[data-role="member"] #rule-new,
+body[data-role="member"] [data-action="delete-document"],
+body[data-role="member"] [data-action="document-fulltext"],
+body[data-role="member"] [data-action="edit-rule"],
+body[data-role="member"] #pack-export,
+body[data-role="member"] #pack-import,
+body[data-role="member"] #ai-settings button[type="submit"],
+body[data-role="member"] #test-ai,
+body[data-role="member"] #test-web,
+body[data-role="member"] #deepseek-preset{opacity:.45;pointer-events:none}

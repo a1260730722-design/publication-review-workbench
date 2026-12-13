@@ -77,14 +77,23 @@
       promptBadge.classList.toggle('pending', dirty);
       promptBadge.classList.toggle('approved', !dirty && isCustomized);
     }
-    if (promptSave) promptSave.disabled = sending || importing || savingPrompt || !dirty;
-    if (promptReset) promptReset.disabled = sending || importing || savingPrompt || (!info.customized && curPrompt.trim() === (info.defaultPrompt || '').trim());
+    const isAdmin = !model?.cloudMode || model?.role === 'admin';
+    if (promptSave) {
+      promptSave.disabled = sending || importing || savingPrompt || !dirty || !isAdmin;
+      promptSave.title = isAdmin ? '' : '部员模式下修改仅用于本次审稿；保存全局默认需管理员口令';
+    }
+    if (promptReset) {
+      promptReset.disabled = sending || importing || savingPrompt || !isAdmin || (!info.customized && curPrompt.trim() === (info.defaultPrompt || '').trim());
+      promptReset.title = isAdmin ? '' : '恢复全局默认提示词需管理员口令';
+    }
     if (promptState) {
-      promptState.textContent = dirty
-        ? '已临时修改：本次发送即按此提示词审稿；点击“保存为本机默认”可长期保留。'
-        : info.customized
-          ? '当前使用你保存的自定义提示词；随时可继续修改或恢复默认。'
-          : '修改后本次审稿直接生效；点击“保存为本机默认”可长期保留。';
+      promptState.textContent = !isAdmin
+        ? '当前为部员模式：可直接修改提示词用于本次审稿；保存为全员默认需管理员口令。'
+        : dirty
+          ? '已临时修改：本次发送即按此提示词审稿；点击“保存为本机默认”可长期保留。'
+          : info.customized
+            ? '当前使用已保存的自定义提示词；随时可继续修改或恢复默认。'
+            : '修改后本次审稿直接生效；点击“保存为本机默认”可长期保留。';
     }
   }
 

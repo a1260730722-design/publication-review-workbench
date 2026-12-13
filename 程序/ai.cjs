@@ -65,17 +65,20 @@ class AI {
   constructor(store, options = {}) { this.store = store; this.allowTest = !!options.allowTest; this.busy = false; }
   _settings() {
     const c = this.store.get('settings', 'ai') || {};
-    if (this.allowTest) return c;
+    const envKey = (process.env.DEEPSEEK_API_KEY || '').trim();
+    const envModel = (process.env.DEEPSEEK_MODEL || '').trim();
+    const effectiveKey = c.key || (envKey ? 'env:DEEPSEEK_API_KEY' : '');
+    if (this.allowTest) return { ...c, key: effectiveKey, keyFromEnv: !c.key && !!envKey, model: c.model || envModel || 'deepseek-chat' };
     if (c.baseURL) this.endpoint(c.baseURL);
     const w = c.web || {};
     if (w.baseURL) this.webEndpoint(w.baseURL, 'search');
-    return { ...c, provider: 'deepseek', baseURL: 'https://api.deepseek.com', model: c.model || 'deepseek-flash', maxTokens: c.maxTokens || 4000, jsonMode: true,
+    return { ...c, provider: 'deepseek', baseURL: 'https://api.deepseek.com', model: c.model || envModel || 'deepseek-chat', maxTokens: c.maxTokens || 4000, jsonMode: true, key: effectiveKey, keyFromEnv: !c.key && !!envKey,
       web: { ...w, baseURL: 'https://api.deepseek.com/v1/tools' } };
   }
   config() {
     const c = this._settings(), w = c.web || {};
     return { provider: c.provider || (/^https:\/\/api\.deepseek\.com(?:\/|$)/.test(c.baseURL || '') ? 'deepseek' : 'compatible'),
-      baseURL: c.baseURL || '', model: c.model || '', maxTokens: c.maxTokens || 4000, hasKey: !!c.key, jsonMode: !!c.jsonMode,
+      baseURL: c.baseURL || '', model: c.model || '', maxTokens: c.maxTokens || 4000, hasKey: !!c.key, keyFromEnv: !!c.keyFromEnv, jsonMode: !!c.jsonMode,
       web: { baseURL: w.baseURL || 'https://api.deepseek.com/v1/tools', reuseChatKey: w.reuseChatKey !== false, hasKey: w.reuseChatKey === false ? !!w.key : !!c.key } };
   }
   endpoint(value) {
@@ -98,9 +101,9 @@ class AI {
     const c = { provider, baseURL: this.allowTest ? v.baseURL.trim() : 'https://api.deepseek.com', model, maxTokens, jsonMode: this.allowTest ? (v.jsonMode === undefined ? !!old.jsonMode : !!v.jsonMode) : true, key: old.key || '',
       web: { baseURL: this.allowTest ? webBase : 'https://api.deepseek.com/v1/tools', reuseChatKey: web.reuseChatKey === undefined ? oldWeb.reuseChatKey !== false : !!web.reuseChatKey, key: oldWeb.key || '' } };
     if (v.clearKey) c.key = '';
-    if (v.apiKey) c.key = protect(text(v.apiKey, 2000, 'API密钥', true));
+    if (v.apiKey) c.key = protect(text(v.apiKey, 2000, 'API密钥', true), false, this.store.dir);
     if (web.clearKey) c.web.key = '';
-    if (web.apiKey) c.web.key = protect(text(web.apiKey, 2000, '搜索API密钥', true));
+    if (web.apiKey) c.web.key = protect(text(web.apiKey, 2000, '搜索API密钥', true), false, this.store.dir);
     this.store.put('settings', 'ai', c); return this.config();
   }
   webEndpoint(value, method) {
@@ -110,7 +113,7 @@ class AI {
     return u.href.replace(/\/$/, '').replace(/\/(?:search|fetch)$/, '') + '/' + method;
   }
   async request(endpoint, cipher, body, { signal, timeout = 120000, label = 'AI' } = {}) {
-    const key = protect(cipher, true);
+    const key = protect(cipher, true, this.store.dir);
     const combined = signal ? AbortSignal.any([signal, AbortSignal.timeout(timeout)]) : AbortSignal.timeout(timeout);
     try {
       for (let attempt = 0; attempt < 2; attempt++) {

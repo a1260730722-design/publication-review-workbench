@@ -17,10 +17,10 @@
     <button data-page="help"><span>?</span>使用教程</button>
     <button data-page="credits"><span>◇</span>贡献与致谢</button>
   </nav>
-  <div class="side-bottom"><button type="button" class="contributors-link" data-page="credits" aria-label="查看贡献与致谢"><span class="contributors">Contributors · 贡献者</span><span class="contributor-avatars" aria-label="贡献者姓氏"><span class="contributor-avatar avatar-lsp">梁</span><span class="contributor-avatar avatar-lyx">李</span><span class="contributor-avatar avatar-zcc">朱</span><span class="contributor-avatar avatar-cyl">陈</span></span></button></div>
+  <div class="side-bottom"><button type="button" class="contributors-link" data-page="credits" aria-label="查看项目与协作说明"><span class="contributors">Author &amp; AI · 项目作者</span><span class="contributor-avatars" aria-label="作者与AI协作"><span class="contributor-avatar avatar-zcc">朱</span><span class="contributor-avatar avatar-lsp">G</span><span class="contributor-avatar avatar-lyx">C</span></span></button></div>
 </aside>
 <main>
-  <header class="topbar"><span id="breadcrumb">工作台 / 稿件审校</span><div><span class="local-badge"><i></i>本机保存 · AI 按需联网</span><button class="text-button" id="quit">退出软件</button></div></header>
+  <header class="topbar"><span id="breadcrumb">工作台 / 稿件审校</span><div><span class="local-badge" id="env-badge"><i></i>本机保存 · AI 按需联网</span><button class="text-button hidden" id="cloud-logout">切换身份 / 退出登录</button><button class="text-button" id="quit">退出软件</button></div></header>
   <div class="content">
     <section id="page-review" class="page">
       <div class="eyebrow">PUBLICATION REVIEW</div><h1>应用经济学院团委宣传部审校工作台</h1><p class="lead">文字先校对，表述有依据。让发布前的每一步，都更清楚。</p>
@@ -78,19 +78,29 @@
     </section>
     <section id="page-help" class="page hidden"><div class="eyebrow">GETTING STARTED</div><h1>使用教程</h1><p class="lead">从资料收录到稿件修改，按顺序完成即可。</p><div class="help-grid"><article class="panel"><span class="step">01</span><h2>先做离线检查</h2><p>粘贴标题和正文，点击“开始离线检查”。逐项查看建议，采纳、忽略或标记已核实，在“修改预览”里复制修改后的文字。</p></article><article class="panel"><span class="step">02</span><h2>收录可靠资料</h2><p>在资料库导入文件、粘贴正文，或点击“保存网页到资料库”读取并预览文章。保存后可离线查看原文、下载已保存原件，再从资料卡片发起“AI 整理全文规则”，支持暂停继续。需要主题搜集时，在规则工作台输入要求。核对发布单位、版本和正文后再收录。支持文字型 PDF、DOCX、TXT、MD；扫描件需先识别文字。</p></article><article class="panel"><span class="step">03</span><h2>按需请 AI 协助</h2><p>先在设置中配置接口。点击“准备 AI 审校”查看将引用的资料，再主动发送。AI 建议须结合引文与语境判断；未找到匹配资料时先补充资料。</p></article><article class="panel"><span class="step">04</span><h2>维护与交接</h2><p>在规则工作台按需联网搜集，逐条核对条件与出处后决定入库。资料更新直接保存；维护记录便于交接，发给其他同学时导出资料包。需要留存稿件时点击“保存记录”，退出软件后可备份用户数据。</p></article></div><div class="notice">未发现问题不等于审核通过。资料检索只提供相关片段，最终发布仍需人工核对。</div></section>
     <section id="page-credits" class="page hidden" aria-labelledby="credits-title">
-      <div class="eyebrow">CONTRIBUTORS</div><h1 id="credits-title">贡献与致谢</h1><p class="lead">记录项目建设中的指导、建议与具体工作。</p>
-      <div class="credits-project"><span class="credits-code" aria-hidden="true">&lt;/&gt;</span><div><strong>应用经济学院团委宣传部审校工作台</strong><span>项目贡献记录</span></div><span class="credits-count">4 位贡献者</span></div>
-      <ol class="credit-list" aria-label="项目贡献者">
-        <li class="credit-person"><span class="credit-avatar avatar-lsp" aria-hidden="true">LSP</span><div class="credit-content"><div class="credit-heading"><h2>梁尚鹏</h2><span>总体指导</span></div><p>统筹项目建设方向与总体安排，指导重点工作，对项目推进与实施过程给予监督。</p></div></li>
-        <li class="credit-person"><span class="credit-avatar avatar-lyx" aria-hidden="true">LYX</span><div class="credit-content"><div class="credit-heading"><h2>李亚星</h2><span>思路与建议</span></div><p>围绕实际宣传需求提出建设思路，参与功能方案与使用流程的讨论，对迭代版本提供修改意见与优化建议。</p></div></li>
-        <li class="credit-person"><span class="credit-avatar avatar-cyl" aria-hidden="true">CYL</span><div class="credit-content"><div class="credit-heading"><h2>陈颖灵</h2><span>语料线索</span></div><p>收集并转达相关规范资料的网址与语料线索，为规则素材的整理提供参考。</p></div></li>
-        <li class="credit-person"><span class="credit-avatar avatar-zcc" aria-hidden="true">ZCC</span><div class="credit-content"><div class="credit-heading"><h2>朱淳昌</h2><span>实现与维护</span></div><p>负责需求梳理、方案细化与项目落地，组织规则整理和资料入库，完成离线审校、AI 接口及联网规则搜集流程的设计与集成。</p><p>推进代码编写与调试、测试验证和界面交互优化，持续处理运行问题，完成版本迭代、打包交付与维护。</p></div></li>
+      <div class="eyebrow">CREDITS</div><h1 id="credits-title">项目作者与协作</h1><p class="lead">面向高校宣传部实际审校场景，独立设计与持续迭代。</p>
+      <div class="credits-project"><span class="credits-code" aria-hidden="true">&lt;/&gt;</span><div><strong>应用经济学院团委宣传部审校工作台</strong><span>开源项目 · 本地 / 云端双模</span></div><span class="credits-count">独立开发 + AI 协作</span></div>
+      <ol class="credit-list" aria-label="项目作者与协作工具">
+        <li class="credit-person"><span class="credit-avatar avatar-zcc" aria-hidden="true">朱</span><div class="credit-content"><div class="credit-heading"><h2>朱淳昌</h2><span>独立开发者</span></div><p>负责全部需求梳理、产品交互设计、离线与 AI 双轨审校流程、学院规范模板融合、云端权限架构及持续维护迭代。</p></div></li>
+        <li class="credit-person"><span class="credit-avatar avatar-lsp" aria-hidden="true">G</span><div class="credit-content"><div class="credit-heading"><h2>Gemini</h2><span>AI 协作工具</span></div><p>协助进行方案推演、界面与交互重构、审稿提示词优化、云端化部署设计及测试验证。</p></div></li>
+        <li class="credit-person"><span class="credit-avatar avatar-lyx" aria-hidden="true">C</span><div class="credit-content"><div class="credit-heading"><h2>Codex</h2><span>AI 协作工具</span></div><p>协助完成核心代码编写、规则引擎实现、安全加固与自动化测试回归。</p></div></li>
       </ol>
-      
     </section>
   </div>
 </main>
 <input type="file" id="file-input" accept=".txt,.md,.docx,.pdf" hidden><input type="file" id="pack-input" accept=".json" hidden>
 <dialog id="modal"><form id="modal-form"><div class="modal-heading"><h2 id="modal-title"></h2><button type="button" class="close-modal" aria-label="关闭弹窗">×</button></div><div id="modal-body"></div><p class="form-error" id="modal-error" role="alert"></p><div class="modal-actions"><button type="button" class="close-modal">取消</button><button type="submit" class="primary" id="modal-submit">保存</button></div></form></dialog>
+<div id="cloud-login" class="cloud-login hidden" role="dialog" aria-modal="true" aria-labelledby="cloud-login-title">
+  <form id="cloud-login-form" class="panel cloud-login-card">
+    <div class="eyebrow">PUBLICATION REVIEW · CLOUD</div>
+    <h1 id="cloud-login-title">应用经济学院团委宣传部审校工作台</h1>
+    <p class="lead">请输入部门访问口令进入工作台。系统将根据口令自动识别「部员模式」或「管理员模式」。</p>
+    <label for="cloud-passcode">访问口令</label>
+    <input id="cloud-passcode" type="password" autocomplete="current-password" placeholder="输入部员口令或管理员口令" required>
+    <p id="cloud-login-error" class="form-error" role="alert"></p>
+    <button type="submit" class="primary" id="cloud-login-submit">验证并进入工作台 →</button>
+    <p class="hint">部员口令：可使用全部审校功能与学院规范模板。<br>管理员口令：可额外维护云端共享规则库、资料库、全局提示词与接口配置。</p>
+  </form>
+</div>
 <div id="toast" role="status" class="hidden"></div>
 </body></html>

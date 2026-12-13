@@ -2,9 +2,13 @@
 程序/node_modules/
 运行时/node.exe
 
-# 本地用户数据与敏感配置（SQLite 数据库、API 密钥等）
+# 本地用户数据与敏感配置（SQLite 数据库、API 密钥、加密种子等）
 用户数据/
+.env
+.env.*
+*.key
 
-# 临时缓存目录
+# 临时缓存目录与本地构建产物
 _cache/
 *.log
+*.zip
