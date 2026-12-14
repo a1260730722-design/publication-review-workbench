@@ -42,9 +42,22 @@ class Store {
     if (seed && !this.get('settings', 'initialized')) {
       const file = path.join(__dirname, 'seed-sources.json');
       if (fs.existsSync(file)) for (const d of JSON.parse(fs.readFileSync(file, 'utf8'))) this.saveDocument({ ...d, status: d.status === 'approved' ? 'approved' : 'pending' });
-      const rulesFile=path.join(__dirname,'seed-rules.json');
-      if(fs.existsSync(rulesFile))for(const r of JSON.parse(fs.readFileSync(rulesFile,'utf8')))this.saveRule(r);
+      const rulesFile = path.join(__dirname, 'seed-rules.json');
+      if (fs.existsSync(rulesFile)) for (const r of JSON.parse(fs.readFileSync(rulesFile, 'utf8'))) this.saveRule(r);
       this.put('settings', 'initialized', true);
+      this.put('settings', 'seedRuleSync', 'common-errors-20261214');
+    } else if (seed && this.get('settings', 'seedRuleSync') !== 'common-errors-20261214') {
+      const rulesFile = path.join(__dirname, 'seed-rules.json');
+      if (fs.existsSync(rulesFile)) {
+        const rules = JSON.parse(fs.readFileSync(rulesFile, 'utf8'));
+        for (const r of rules) {
+          if (!r.id || this.get('rules', r.id)) continue;
+          if (r.sourceId && !this.get('documents', r.sourceId)) continue;
+          if ((r.citations || []).some(c => c.sourceId && !this.get('documents', c.sourceId))) continue;
+          this.saveRule(r);
+        }
+      }
+      this.put('settings', 'seedRuleSync', 'common-errors-20261214');
     }
     const orphaned = this.list('candidates').filter(c => c.status === 'approved' && c.ruleId && !this.get('rules', c.ruleId));
     if (orphaned.length) this.transaction(() => {

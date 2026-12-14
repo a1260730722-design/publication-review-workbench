@@ -33,10 +33,12 @@
     };
     for (const rule of literalRules) {
       if (off.has(rule.id) || !rule.find) continue;
+      const selfOffset = rule.replacement && rule.replacement.includes(rule.find) ? rule.replacement.indexOf(rule.find) : -1;
       let start = 0, pos;
       while ((pos = text.indexOf(rule.find, start)) !== -1) {
-        add(rule, pos, pos + rule.find.length, rule.replacement || null);
         start = pos + rule.find.length;
+        if (selfOffset >= 0 && pos >= selfOffset && text.slice(pos - selfOffset, pos - selfOffset + rule.replacement.length) === rule.replacement) continue;
+        add(rule, pos, pos + rule.find.length, rule.replacement || null);
       }
     }
     // 只校对三项连续并列的整体；不把“人生观”等单词当成错误。
