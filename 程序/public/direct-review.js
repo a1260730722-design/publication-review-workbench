@@ -129,7 +129,7 @@
       const st = r?.status || 'idle';
       const isSelected = activeTab === n.id;
       const cls = ['wf-node', isOn ? '' : 'disabled', isSelected ? 'selected' : '', st !== 'idle' ? 'status-' + st : ''].filter(Boolean).join(' ');
-      parts.push(`<div class="${cls}" role="listitem" data-wf-node="${n.id}" tabindex="0">
+      parts.push(`<div class="${cls}" role="listitem" data-wf-node="${n.id}" data-wf-num="${n.num}" tabindex="0">
         <div class="wf-node-head">
           <div class="wf-node-badges"><span class="wf-num">${n.num}</span><span class="wf-tag ${n.tagType}">${esc(n.tag)}</span></div>
           <label class="wf-switch" title="${isOn ? '点击停用此节点' : '点击启用此节点'}"><input type="checkbox" data-wf-toggle="${n.id}" ${isOn ? 'checked' : ''} ${running ? 'disabled' : ''} aria-label="启用${esc(n.name)}"><span class="wf-slider"></span></label>
@@ -256,6 +256,7 @@
     if (aiEl) {
       aiEl.textContent = model.ai?.hasKey ? (model.ai.model || 'DeepSeek 就绪') : '待配置密钥';
       aiEl.classList.toggle('ready', !!model.ai?.hasKey);
+      aiEl.closest('.wf-tele-item')?.classList.toggle('is-warn', !model.ai?.hasKey);
     }
   }
 
