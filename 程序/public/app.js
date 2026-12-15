@@ -5,22 +5,23 @@ const ruleViews = { rules: { q: '', filter: 'all' }, 'context-rules': { q: '', f
 const isRulesPage = value => value === 'rules' || value === 'context-rules';
 let model, page = 'direct-review', resultTab = 'findings', fileMode = 'source', searchTimer;
 function initTheme() {
+  const allowed = ['light', 'dark', 'vscode'];
   const saved = (() => { try { return localStorage.getItem('review_theme') || ''; } catch { return ''; } })();
   const apply = mode => {
-    const dark = mode === 'dark';
+    const theme = allowed.includes(mode) ? mode : 'light';
     const root = document.documentElement;
     root.classList.add('theme-switching');
-    root.dataset.theme = dark ? 'dark' : 'light';
+    root.dataset.theme = theme;
     document.querySelectorAll('[data-set-theme]').forEach(btn => {
-      const on = btn.dataset.setTheme === (dark ? 'dark' : 'light');
+      const on = btn.dataset.setTheme === theme;
       btn.classList.toggle('active', on);
       btn.setAttribute('aria-pressed', String(on));
     });
-    try { localStorage.setItem('review_theme', dark ? 'dark' : 'light'); } catch {}
+    try { localStorage.setItem('review_theme', theme); } catch {}
     clearTimeout(apply.timer);
     apply.timer = setTimeout(() => root.classList.remove('theme-switching'), 220);
   };
-  apply(saved === 'dark' ? 'dark' : 'light');
+  apply(saved);
   const sw = $('theme-switch');
   if (sw) sw.addEventListener('click', e => {
     const btn = e.target.closest('[data-set-theme]');
