@@ -106,7 +106,7 @@ async function refresh(clear = false) {
   if (clear) invalidate();
   const approved = model.documents.filter(d => d.status === 'approved').length;
   const active = model.rules.filter(r => !model.disabled.includes(r.id) && (!r.id.startsWith('C_') || (r.status === 'approved' && ruleSourcesReady(r)))), semantic = active.filter(r => r.kind === 'ai').length;
-  $('overview').innerHTML = `<div class="stat"><span>生效规则<small>${active.length - semantic} 条离线 · ${semantic} 条 AI 语境</small></span><strong>${active.length}</strong></div><div class="stat"><span>已收录资料<small>仅使用确认后的资料</small></span><strong>${approved}</strong></div><div class="stat"><span>联网 AI<small>${model.ai.hasKey ? '主动发送时才会调用' : '配置后即可辅助审校'}</small></span><strong>${model.ai.hasKey ? '已配置' : '待配置'}</strong></div>`;
+  $('overview').innerHTML = `<div class="stat"><span>生效规则<small>${active.length - semantic} 条离线 · ${semantic} 条 AI 语境</small></span><strong>${active.length}</strong></div><div class="stat"><span>已收录资料<small>仅使用确认后的资料</small></span><strong>${approved}</strong></div><div class="stat"><span>联网 AI<small>${model.ai.hasKey ? '主动发送时才会调用' : '配置后即可辅助审校'}</small></span><strong class="stat-text ${model.ai.hasKey ? 'stat-ok' : 'stat-warn'}">${model.ai.hasKey ? '已配置' : '待配置'}</strong></div>`;
   $('library-badge').textContent = model.documents.filter(d => d.status === 'pending').length || '';
   $('rules-badge').textContent = model.rules.filter(r => r.kind !== 'ai' && r.status === 'pending').length || '';
   $('context-rules-badge').textContent = model.rules.filter(r => r.kind === 'ai' && r.status === 'pending').length || '';
