@@ -137,6 +137,8 @@ function ruleSources(r) { return sourceBlocks(r.citations?.length ? r.citations.
 function renderResults() {
   const pending = work.findings.filter(f => !work.decisions[f.key]).length;
   $('result-count').textContent = work.checked ? `${pending} 项待处理 / ${work.findings.length} 项` : '等待检查';
+  $('result-count').classList.toggle('pending', work.checked && pending > 0);
+  $('result-count').classList.toggle('approved', work.checked && pending === 0);
   $('ai-note').textContent = work.aiNote; $('ai-note').classList.toggle('hidden', !work.aiNote);
   for (const b of document.querySelectorAll('[data-result]')) b.classList.toggle('active', b.dataset.result === resultTab);
   if (resultTab === 'preview') {
