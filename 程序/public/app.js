@@ -159,7 +159,7 @@ function renderCollegeTemplates() {
 }
 async function viewTemplate(id) {
   const t = await api('/api/template?id=' + encodeURIComponent(id));
-  const body = `<div class="template-modal-meta"><span class="pill approved">${esc(t.badge)}</span><span class="meta">${esc(t.department)} · ${esc(t.updated)} · 原件：${esc(t.fileName)}</span></div><p>${esc(t.summary)}</p><div class="template-modal-tools"><a class="template-download" href="${esc(t.downloadUrl)}" download>下载原版 Word 模板 ↓</a><button type="button" id="copy-template-text">复制规范全文</button>${t.reviewMode ? `<button type="button" class="text-button" id="goto-template-review">去 AI 全文审稿使用此规范 →</button>` : ''}</div><pre class="template-preview">${esc(t.content)}</pre>`;
+  const body = `<div class="template-modal-meta"><span class="pill approved">${esc(t.badge)}</span><span class="meta">${esc(t.department)} · ${esc(t.updated)} · 原件：${esc(t.fileName)}</span></div><p>${esc(t.summary)}</p><div class="template-modal-tools"><a class="template-download" href="${esc(t.downloadUrl)}" download>下载原版 Word 模板 ↓</a><button type="button" id="copy-template-text">复制规范全文</button>${t.reviewMode ? `<button type="button" class="text-button" id="goto-template-review">去懒人一键审稿使用此规范 →</button>` : ''}</div><pre class="template-preview">${esc(t.content)}</pre>`;
   dialog(t.title, body, async () => {}, '关闭');
   const copyBtn = $('copy-template-text');
   if (copyBtn) copyBtn.onclick = async () => {
@@ -244,6 +244,8 @@ function renderHistory() {
 function dialog(title, body, submit, label = '保存') {
   const modalElement = $('modal');
   $('modal-title').textContent = title; $('modal-body').innerHTML = body; $('modal-error').textContent = ''; $('modal-submit').textContent = label;
+  const cancelBtn = modalElement.querySelector('.modal-actions .close-modal');
+  if (cancelBtn) cancelBtn.classList.toggle('hidden', label === '关闭' || label === '关闭详情');
   $('modal-body').querySelectorAll('label:not(.check)').forEach((label, index) => { if (label.control) return; const next = label.nextElementSibling, field = next?.matches('input,textarea,select') ? next : next?.querySelector('input,textarea,select'); if (field) { if (!field.id) field.id = 'modal-field-' + index; label.htmlFor = field.id; } });
   $('modal-form').onsubmit = async e => { e.preventDefault(); $('modal-error').textContent = ''; try { await busy($('modal-submit'), () => submit(new FormData($('modal-form')))); if (modalElement.isConnected) modalElement.close(); } catch (e) { if ($('modal-error')) $('modal-error').textContent = e.message; } };
   if (!$('modal').open) $('modal').showModal();
