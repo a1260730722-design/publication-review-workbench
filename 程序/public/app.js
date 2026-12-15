@@ -8,13 +8,17 @@ function initTheme() {
   const saved = (() => { try { return localStorage.getItem('review_theme') || ''; } catch { return ''; } })();
   const apply = mode => {
     const dark = mode === 'dark';
-    document.documentElement.dataset.theme = dark ? 'dark' : 'light';
+    const root = document.documentElement;
+    root.classList.add('theme-switching');
+    root.dataset.theme = dark ? 'dark' : 'light';
     document.querySelectorAll('[data-set-theme]').forEach(btn => {
       const on = btn.dataset.setTheme === (dark ? 'dark' : 'light');
       btn.classList.toggle('active', on);
       btn.setAttribute('aria-pressed', String(on));
     });
     try { localStorage.setItem('review_theme', dark ? 'dark' : 'light'); } catch {}
+    clearTimeout(apply.timer);
+    apply.timer = setTimeout(() => root.classList.remove('theme-switching'), 220);
   };
   apply(saved === 'dark' ? 'dark' : 'light');
   const sw = $('theme-switch');
