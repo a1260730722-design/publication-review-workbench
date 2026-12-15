@@ -8,11 +8,11 @@
   const copyCurrentBtn = $('direct-copy-current'), copyAllBtn = $('direct-copy'), exportBtn = $('direct-export');
 
   const NODES = [
-    { id: 'offline', num: '01', name: '离线规则初校', tag: '本地脚本', tagType: 'local', desc: '字词、标点与固定搭配离线扫描', needsAI: false, hasPrompt: false },
-    { id: 'context', num: '02', name: '语境规则核查', tag: 'AI 语义', tagType: 'ai', desc: '全量语境规则语义核查', needsAI: true, hasPrompt: false },
-    { id: 'general', num: '03', name: '通用新闻稿审校', tag: 'AI 通用', tagType: 'ai', desc: '错敏词、语句通顺与党团表述', needsAI: true, hasPrompt: true },
-    { id: 'college-news', num: '04', name: '本院新闻稿规范', tag: 'AI 模板', tagType: 'ai', desc: '标题、导语、结构与署名规范', needsAI: true, hasPrompt: true },
-    { id: 'college-doc', num: '05', name: '本院公文规范', tag: 'AI 模板', tagType: 'ai', desc: '主送、层次序数、附件与落款', needsAI: true, hasPrompt: true }
+    { id: 'offline', num: '01', name: '离线规则初校', tag: '本地脚本', tagType: 'local', needsAI: false, hasPrompt: false },
+    { id: 'context', num: '02', name: '语境规则核查', tag: 'AI 语义', tagType: 'ai', needsAI: true, hasPrompt: false },
+    { id: 'general', num: '03', name: '通用新闻稿审校', tag: 'AI 通用', tagType: 'ai', needsAI: true, hasPrompt: true },
+    { id: 'college-news', num: '04', name: '本院新闻稿规范', tag: 'AI 模板', tagType: 'ai', needsAI: true, hasPrompt: true },
+    { id: 'college-doc', num: '05', name: '本院公文规范', tag: 'AI 模板', tagType: 'ai', needsAI: true, hasPrompt: true }
   ];
 
   const PRESETS = {
@@ -135,7 +135,6 @@
           <label class="wf-switch" title="${isOn ? '点击停用此节点' : '点击启用此节点'}"><input type="checkbox" data-wf-toggle="${n.id}" ${isOn ? 'checked' : ''} ${running ? 'disabled' : ''} aria-label="启用${esc(n.name)}"><span class="wf-slider"></span></label>
         </div>
         <div class="wf-node-name">${esc(n.name)}</div>
-        <p class="wf-node-desc">${esc(n.desc)}</p>
         <div class="wf-node-foot">
           <span class="wf-state"><i class="wf-state-dot"></i>${esc(nodeBadgeText(n))}</span>
           ${n.hasPrompt ? `<button type="button" class="wf-edit-prompt-btn" data-wf-prompt="${n.id}" ${running ? 'disabled' : ''}>提示词</button>` : ''}

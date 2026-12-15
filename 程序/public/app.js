@@ -6,18 +6,22 @@ const isRulesPage = value => value === 'rules' || value === 'context-rules';
 let model, page = 'direct-review', resultTab = 'findings', fileMode = 'source', searchTimer;
 function initTheme() {
   const saved = (() => { try { return localStorage.getItem('review_theme') || ''; } catch { return ''; } })();
-  const dark = saved === 'dark';
-  document.documentElement.dataset.theme = dark ? 'dark' : 'light';
-  const btn = $('theme-toggle');
-  if (btn) {
-    btn.textContent = dark ? '☀ 明亮' : '☾ 暗夜';
-    btn.onclick = () => {
-      const next = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
-      document.documentElement.dataset.theme = next;
-      btn.textContent = next === 'dark' ? '☀ 明亮' : '☾ 暗夜';
-      try { localStorage.setItem('review_theme', next); } catch {}
-    };
-  }
+  const apply = mode => {
+    const dark = mode === 'dark';
+    document.documentElement.dataset.theme = dark ? 'dark' : 'light';
+    document.querySelectorAll('[data-set-theme]').forEach(btn => {
+      const on = btn.dataset.setTheme === (dark ? 'dark' : 'light');
+      btn.classList.toggle('active', on);
+      btn.setAttribute('aria-pressed', String(on));
+    });
+    try { localStorage.setItem('review_theme', dark ? 'dark' : 'light'); } catch {}
+  };
+  apply(saved === 'dark' ? 'dark' : 'light');
+  const sw = $('theme-switch');
+  if (sw) sw.addEventListener('click', e => {
+    const btn = e.target.closest('[data-set-theme]');
+    if (btn) apply(btn.dataset.setTheme);
+  });
 }
 initTheme();
 const work = { findings: [], decisions: {}, references: [], checked: false, aiNote: '', recordId: null };
