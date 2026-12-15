@@ -42,3 +42,6 @@ body[data-role="member"] #ai-settings button[type="submit"],
 body[data-role="member"] #test-ai,
 body[data-role="member"] #test-web,
 body[data-role="member"] #deepseek-preset{opacity:.45;pointer-events:none}
+.page>h1{margin-bottom:22px}
+.page .page-heading{margin-bottom:14px;align-items:center}
+.page .page-heading h1{margin-bottom:0}

@@ -212,7 +212,6 @@ function renderRules() {
   const q = $('rule-search').value.trim().toLowerCase(), filter = $('rule-filter').value;
   const context = page === 'context-rules';
   $('rule-library-title').textContent = context ? '语境规则库' : '离线规则库';
-  $('rule-library-lead').textContent = context ? '管理交给 AI 判断的检查要求、适用条件与原文依据。' : '管理文字和固定搭配的离线检查规则。';
   $('rule-library-hint').textContent = context ? '仅在联网 AI 审校时使用；按适用条件与依据判断，不参与离线文字替换。待审项不会生效。' : '离线检查按文字或固定搭配匹配；无统一替换的条目只作核查提醒。待审项不会生效。';
   const builtin = $('rule-filter').querySelector('option[value="builtin"]'); builtin.disabled = context;
   if (context && filter === 'builtin') $('rule-filter').value = 'all';
