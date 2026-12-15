@@ -228,6 +228,33 @@
     return '';
   }
 
+  function renderTelemetry() {
+    const offEl = $('wf-stat-offline'), ctxEl = $('wf-stat-context'), aiEl = $('wf-stat-ai');
+    if (!model) return;
+    const active = (model.rules || []).filter(r => !(model.disabled || []).includes(r.id) && (!r.id.startsWith('C_') || (r.status === 'approved' && ruleSourcesReady(r))));
+    const semantic = active.filter(r => r.kind === 'ai').length;
+    if (offEl) offEl.textContent = `${active.length - semantic} 条`;
+    if (ctxEl) ctxEl.textContent = `${semantic} 条`;
+    if (aiEl) {
+      aiEl.textContent = model.ai?.hasKey ? (model.ai.model || 'DeepSeek 就绪') : '待配置密钥';
+      aiEl.classList.toggle('ready', !!model.ai?.hasKey);
+    }
+  }
+
+  function renderEmptyReadyState() {
+    const activeNodes = NODES.filter(n => enabled.has(n.id));
+    const chips = activeNodes.length
+      ? activeNodes.map(n => `<span class="wf-ready-chip"><b>${n.num}</b>${esc(n.name)}</span>`).join('')
+      : '<span class="wf-ready-chip muted">尚未启用节点</span>';
+    return `<div class="wf-ready-empty">
+      <div class="wf-ready-orb" aria-hidden="true">✦</div>
+      <h3>工作流已就绪 · 待命审校</h3>
+      <p>已编排 <strong>${activeNodes.length}</strong> 个独立节点，点击左侧「开始一键审稿」后将按序产出完整报告，不压缩字数、不丢失细节。</p>
+      <div class="wf-ready-chips">${chips}</div>
+      <div class="wf-ready-foot"><span>① 离线秒出硬错对比</span><span>② AI 全量语义核查</span><span>③ 模板规范分级报告</span></div>
+    </div>`;
+  }
+
   function renderResults() {
     if (!resultTabsEl) return;
     const visibleNodes = NODES.filter(n => enabled.has(n.id) || nodeRuns[n.id]);
@@ -257,7 +284,7 @@
 
     if (!hasAnyRun) {
       box.classList.remove('has-result');
-      box.textContent = '各节点将独立输出完整意见，不压缩字数、不丢失细节；点击上方节点即可自由切换查看，或切换至「全部汇总」。';
+      box.innerHTML = renderEmptyReadyState();
     } else if (activeTab === 'all') {
       const html = visibleNodes.map(n => nodeRuns[n.id] ? renderNodeReportBlock(n, nodeRuns[n.id]) : '').filter(Boolean).join('');
       box.classList.toggle('has-result', !!html);
@@ -270,7 +297,7 @@
         box.innerHTML = renderNodeReportBlock(targetNode, r);
       } else {
         box.classList.remove('has-result');
-        box.textContent = `节点「${targetNode ? targetNode.name : ''}」尚未运行。点击左侧「开始一键审稿」执行。`;
+        box.innerHTML = `<div class="wf-ready-empty compact"><div class="wf-ready-orb" aria-hidden="true">${targetNode ? targetNode.num : '✦'}</div><h3>${esc(targetNode ? targetNode.name : '节点待命')}</h3><p>该节点尚未运行，点击左侧「开始一键审稿」即可执行并在此查看完整报告。</p></div>`;
       }
     }
 
@@ -288,6 +315,7 @@
   }
 
   function render() {
+    renderTelemetry();
     renderFlow();
     renderPromptPanel();
     renderResults();

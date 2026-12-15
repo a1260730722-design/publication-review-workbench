@@ -21,7 +21,14 @@
   <header class="topbar"><span id="breadcrumb">工作台 / 懒人一键审稿</span><div><span class="local-badge" id="env-badge"><i></i>正在连接工作台…</span><button class="text-button hidden" id="cloud-logout">切换身份 / 退出登录</button><button class="text-button hidden" id="quit">退出软件</button></div></header>
   <div class="content">
     <section id="page-direct-review" class="page" aria-labelledby="direct-title">
-      <div class="eyebrow">WORKFLOW STUDIO · V2.7</div><h1 id="direct-title">懒人一键审稿</h1>
+      <div class="wf-hero-row">
+        <div><div class="eyebrow">WORKFLOW STUDIO · V2.7</div><h1 id="direct-title">懒人一键审稿</h1></div>
+        <div id="wf-engine-telemetry" class="wf-telemetry" aria-label="引擎就绪状态">
+          <div class="wf-tele-item"><span>离线规则</span><strong id="wf-stat-offline">--</strong></div>
+          <div class="wf-tele-item"><span>语境规则</span><strong id="wf-stat-context">--</strong></div>
+          <div class="wf-tele-item"><span>AI 引擎</span><strong id="wf-stat-ai">检测中</strong></div>
+        </div>
+      </div>
       <section class="wf-canvas" id="wf-canvas" aria-label="可视化审稿工作流编排">
         <div class="wf-canvas-bar">
           <div class="wf-canvas-title"><span class="wf-dot"></span><strong>可视化审校流水线</strong><span id="wf-selected-summary" class="wf-pill">已启用 3 / 5 个节点</span></div>
