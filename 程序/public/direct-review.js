@@ -8,11 +8,11 @@
   const copyCurrentBtn = $('direct-copy-current'), copyAllBtn = $('direct-copy'), exportBtn = $('direct-export');
 
   const NODES = [
-    { id: 'offline', num: '01', name: '离线规则初校', tag: '本地脚本', tagType: 'local', desc: '秒扫 60+ 确定性字词、引号与词序硬规则', needsAI: false, hasPrompt: false },
-    { id: 'context', num: '02', name: '语境规则核查', tag: 'AI 全量语义', tagType: 'ai', desc: '全量已启用语境规则交由 AI 通读全文语义判断', needsAI: true, hasPrompt: false },
-    { id: 'general', num: '03', name: '通用新闻稿审校', tag: 'AI 通用', tagType: 'ai', desc: '按主次轻重全面排查错敏词、病句与党团表述', needsAI: true, hasPrompt: true },
-    { id: 'college-news', num: '04', name: '本院新闻稿规范', tag: 'AI 模板', tagType: 'ai', desc: '对照学院新闻稿模板核查标题、导语、结构与署名', needsAI: true, hasPrompt: true },
-    { id: 'college-doc', num: '05', name: '本院公文规范', tag: 'AI 模板', tagType: 'ai', desc: '对照学院非红头公文规范核查主送、序数、附件与落款', needsAI: true, hasPrompt: true }
+    { id: 'offline', num: '01', name: '离线规则初校', tag: '本地脚本', tagType: 'local', desc: '字词、标点与固定搭配离线扫描', needsAI: false, hasPrompt: false },
+    { id: 'context', num: '02', name: '语境规则核查', tag: 'AI 语义', tagType: 'ai', desc: '全量语境规则语义核查', needsAI: true, hasPrompt: false },
+    { id: 'general', num: '03', name: '通用新闻稿审校', tag: 'AI 通用', tagType: 'ai', desc: '错敏词、语句通顺与党团表述', needsAI: true, hasPrompt: true },
+    { id: 'college-news', num: '04', name: '本院新闻稿规范', tag: 'AI 模板', tagType: 'ai', desc: '标题、导语、结构与署名规范', needsAI: true, hasPrompt: true },
+    { id: 'college-doc', num: '05', name: '本院公文规范', tag: 'AI 模板', tagType: 'ai', desc: '主送、层次序数、附件与落款', needsAI: true, hasPrompt: true }
   ];
 
   const PRESETS = {
