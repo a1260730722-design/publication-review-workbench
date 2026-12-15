@@ -1,231 +1,601 @@
 'use strict';
 (() => {
-  const draft = $('direct-draft'), form = $('direct-form'), send = $('direct-send'), importer = $('direct-import'), fileInput = $('direct-file');
-  const modeBar = $('direct-mode-bar'), modeDesc = $('direct-mode-desc');
+  const draft = $('direct-draft'), form = $('direct-form'), send = $('direct-send'), stopBtn = $('direct-stop');
+  const importer = $('direct-import'), demoBtn = $('direct-demo'), fileInput = $('direct-file');
+  const flowEl = $('wf-flow'), summaryEl = $('wf-selected-summary'), resultTabsEl = $('wf-result-tabs');
+  const modeBar = $('direct-mode-bar'), modeDesc = $('direct-mode-desc'), promptBox = $('direct-prompt-box');
   const promptInput = $('direct-prompt-input'), promptSave = $('direct-prompt-save'), promptReset = $('direct-prompt-reset'), promptBadge = $('direct-prompt-badge'), promptState = $('direct-prompt-state');
-  const FALLBACK_MODES = {
-    general: {
-      id: 'general',
-      label: '通用新闻稿',
-      shortDesc: '按问题轻重分级报告，要紧问题优先（支持自定义提示词）',
-      placeholder: '在这里粘贴标题和正文。AI会直接阅读稿件，不检索本机资料或规则库。',
-      defaultPrompt: '请你作为高校宣传部资深审校，按“先要紧、后次要”的轻重顺序分层报告新闻稿问题。',
-      prompt: '请你作为高校宣传部资深审校，按“先要紧、后次要”的轻重顺序分层报告新闻稿问题。',
-      customized: false
-    },
-    'college-news': {
-      id: 'college-news',
-      label: '本院新闻稿规范',
-      shortDesc: '按本院新闻稿规范分主次报告（支持自定义提示词）',
-      placeholder: '在这里粘贴学院新闻稿（建议包含标题、正文及末尾供稿/拍摄署名），AI 将对照《应用经济学院团委新闻稿写作规范》按主次轻重逐项检查。',
-      defaultPrompt: '请依据《应用经济学院团委新闻稿写作规范与模板》按主次轻重审校这份新闻稿。',
-      prompt: '请依据《应用经济学院团委新闻稿写作规范与模板》按主次轻重审校这份新闻稿。',
-      customized: false
-    },
-    'college-doc': {
-      id: 'college-doc',
-      label: '本院公文规范',
-      shortDesc: '按本院非红头公文规范分主次报告（支持自定义提示词）',
-      placeholder: '在这里粘贴公文正文（建议包含标题、主送机关、正文、附件说明及落款日期），AI 将对照学院非红头公文格式规范按主次轻重检查。',
-      defaultPrompt: '请依据《公文格式 - 应用经济学院 - 非红头》规范按主次轻重审校这份公文。',
-      prompt: '请依据《公文格式 - 应用经济学院 - 非红头》规范按主次轻重审校这份公文。',
-      customized: false
-    }
+  const copyCurrentBtn = $('direct-copy-current'), copyAllBtn = $('direct-copy'), exportBtn = $('direct-export');
+
+  const NODES = [
+    { id: 'offline', num: '01', name: '离线规则初校', tag: '本地脚本', tagType: 'local', desc: '秒扫 60+ 确定性字词、引号与词序硬规则', needsAI: false, hasPrompt: false },
+    { id: 'context', num: '02', name: '语境规则核查', tag: 'AI 全量语义', tagType: 'ai', desc: '全量已启用语境规则交由 AI 通读全文语义判断', needsAI: true, hasPrompt: false },
+    { id: 'general', num: '03', name: '通用新闻稿审校', tag: 'AI 通用', tagType: 'ai', desc: '按主次轻重全面排查错敏词、病句与党团表述', needsAI: true, hasPrompt: true },
+    { id: 'college-news', num: '04', name: '本院新闻稿规范', tag: 'AI 模板', tagType: 'ai', desc: '对照学院新闻稿模板核查标题、导语、结构与署名', needsAI: true, hasPrompt: true },
+    { id: 'college-doc', num: '05', name: '本院公文规范', tag: 'AI 模板', tagType: 'ai', desc: '对照学院非红头公文规范核查主送、序数、附件与落款', needsAI: true, hasPrompt: true }
+  ];
+
+  const PRESETS = {
+    news: ['offline', 'context', 'college-news'],
+    general: ['offline', 'general'],
+    doc: ['offline', 'context', 'college-doc'],
+    all: ['offline', 'context', 'general', 'college-news', 'college-doc']
   };
 
-  let sending = false, importing = false, savingPrompt = false, result = null, mode = 'general';
+  const FALLBACK_MODES = {
+    general: { id: 'general', label: '通用新闻稿', shortDesc: '按问题轻重分级报告，要紧问题优先（支持自定义提示词）', defaultPrompt: '', prompt: '', customized: false },
+    'college-news': { id: 'college-news', label: '本院新闻稿规范', shortDesc: '按本院新闻稿规范分主次报告（支持自定义提示词）', defaultPrompt: '', prompt: '', customized: false },
+    'college-doc': { id: 'college-doc', label: '本院公文规范', shortDesc: '按本院非红头公文规范分主次报告（支持自定义提示词）', defaultPrompt: '', prompt: '', customized: false }
+  };
+
+  let enabled = new Set(PRESETS.news);
+  let nodeRuns = {}; // { [id]: { status: 'idle'|'running'|'done'|'error'|'stopped', findings?, reply?, skipped?, ruleCount?, model?, usage?, truncated?, ms?, error?, saved? } }
+  let activeTab = 'offline'; // node id or 'all'
+  let promptMode = 'college-news';
+  let lastDraft = '';
+  let running = false, stopRequested = false, importing = false, savingPrompt = false;
   const editedPrompts = {};
 
-  function currentModeInfo() {
+  function modeInfo(id) {
     const list = model?.directReviewModes;
     if (Array.isArray(list)) {
-      const hit = list.find(m => m.id === mode);
+      const hit = list.find(m => m.id === id);
       if (hit) return hit;
     }
-    return FALLBACK_MODES[mode] || FALLBACK_MODES.general;
+    return FALLBACK_MODES[id] || FALLBACK_MODES.general;
   }
 
-  function activePromptText() {
-    const info = currentModeInfo();
-    return Object.prototype.hasOwnProperty.call(editedPrompts, mode) ? editedPrompts[mode] : (info.prompt || info.defaultPrompt || '');
+  function promptTextFor(id) {
+    const info = modeInfo(id);
+    return Object.prototype.hasOwnProperty.call(editedPrompts, id) ? editedPrompts[id] : (info.prompt || info.defaultPrompt || '');
   }
 
-  function error(message = '') { $('direct-error').textContent = message; $('direct-error').classList.toggle('hidden', !message); }
+  function error(message = '') {
+    $('direct-error').textContent = message;
+    $('direct-error').classList.toggle('hidden', !message);
+  }
 
-  function renderMode() {
-    const info = currentModeInfo();
-    const curPrompt = activePromptText();
+  function activePresetKey() {
+    for (const [k, list] of Object.entries(PRESETS)) {
+      if (list.length === enabled.size && list.every(id => enabled.has(id))) return k;
+    }
+    return '';
+  }
+
+  function anyDone() {
+    return NODES.some(n => nodeRuns[n.id]?.status === 'done');
+  }
+
+  function nodeBadgeText(n) {
+    const r = nodeRuns[n.id];
+    if (!enabled.has(n.id) && !r) return '未启用';
+    if (!r || r.status === 'idle') return enabled.has(n.id) ? '待命' : '未启用';
+    if (r.status === 'running') return '审校中…';
+    if (r.status === 'stopped') return '已停止';
+    if (r.status === 'error') return '执行失败';
+    if (n.id === 'offline') return r.findings?.length ? `命中 ${r.findings.length} 处` : '0 处问题';
+    if (n.id === 'context' && r.skipped) return '0 条规则';
+    const len = (r.reply || '').length;
+    return len ? `已完成 · ${len.toLocaleString()} 字` : '已完成';
+  }
+
+  function formatOfflinePlain(findings) {
+    if (!findings?.length) return '未发现命中离线规则的字词或标点问题。';
+    return findings.map((f, idx) => {
+      const change = f.replacement !== null ? `「${f.original}」 → 「${f.replacement}」` : `「${f.original}」（需人工核实）`;
+      return `${idx + 1}. [第${f.line || '?'}行 · ${f.category || '离线规则'}] ${change}\n   说明：${f.reason || '请核对规范写法。'}`;
+    }).join('\n');
+  }
+
+  function plainTextForNode(n) {
+    const r = nodeRuns[n.id];
+    if (!r || r.status !== 'done') return '';
+    if (n.id === 'offline') return `【${n.num} ${n.name}】\n${formatOfflinePlain(r.findings)}`;
+    return `【${n.num} ${n.name}】\n${r.reply || ''}`;
+  }
+
+  function buildCombinedPlain() {
+    const blocks = NODES.map(plainTextForNode).filter(Boolean);
+    if (!blocks.length) return '';
+    return `应用经济学院团委宣传部审校工作台 · 懒人一键审稿报告\n生成时间：${new Date().toLocaleString('zh-CN')}\n\n${blocks.join('\n\n' + '─'.repeat(36) + '\n\n')}`;
+  }
+
+  function buildCombinedMarkdown() {
+    const blocks = NODES.map(n => {
+      const r = nodeRuns[n.id];
+      if (!r || r.status !== 'done') return '';
+      if (n.id === 'offline') return `## ${n.num} ${n.name}\n\n${formatOfflinePlain(r.findings)}`;
+      return `## ${n.num} ${n.name}\n\n${r.reply || ''}`;
+    }).filter(Boolean);
+    if (!blocks.length) return '';
+    return `# 审校工作台 · 懒人一键审稿报告\n\n> 生成时间：${new Date().toLocaleString('zh-CN')}  \n> 说明：本报告由各独立审校节点分别产出，最终发布仍须人工复核。\n\n${blocks.join('\n\n---\n\n')}\n`;
+  }
+
+  function renderFlow() {
+    if (!flowEl) return;
+    const count = enabled.size;
+    if (summaryEl) summaryEl.textContent = `已启用 ${count} / ${NODES.length} 个节点`;
+    const curPreset = activePresetKey();
+    document.querySelectorAll('[data-wf-preset]').forEach(btn => {
+      btn.classList.toggle('active', btn.dataset.wfPreset === curPreset);
+      btn.disabled = running || importing;
+    });
+
+    const parts = [];
+    NODES.forEach((n, idx) => {
+      const isOn = enabled.has(n.id);
+      const r = nodeRuns[n.id];
+      const st = r?.status || 'idle';
+      const isSelected = activeTab === n.id;
+      const cls = ['wf-node', isOn ? '' : 'disabled', isSelected ? 'selected' : '', st !== 'idle' ? 'status-' + st : ''].filter(Boolean).join(' ');
+      parts.push(`<div class="${cls}" role="listitem" data-wf-node="${n.id}" tabindex="0">
+        <div class="wf-node-head">
+          <div class="wf-node-badges"><span class="wf-num">${n.num}</span><span class="wf-tag ${n.tagType}">${esc(n.tag)}</span></div>
+          <label class="wf-switch" title="${isOn ? '点击停用此节点' : '点击启用此节点'}"><input type="checkbox" data-wf-toggle="${n.id}" ${isOn ? 'checked' : ''} ${running ? 'disabled' : ''} aria-label="启用${esc(n.name)}"><span class="wf-slider"></span></label>
+        </div>
+        <div class="wf-node-name">${esc(n.name)}</div>
+        <p class="wf-node-desc">${esc(n.desc)}</p>
+        <div class="wf-node-foot">
+          <span class="wf-state"><i class="wf-state-dot"></i>${esc(nodeBadgeText(n))}</span>
+          ${n.hasPrompt ? `<button type="button" class="wf-edit-prompt-btn" data-wf-prompt="${n.id}" ${running ? 'disabled' : ''}>提示词</button>` : ''}
+        </div>
+      </div>`);
+      if (idx < NODES.length - 1) {
+        const nextNode = NODES[idx + 1];
+        const nextSt = nodeRuns[nextNode.id]?.status;
+        const edgeActive = st === 'done' && (nextSt === 'running' || nextSt === 'done');
+        parts.push(`<div class="wf-edge${edgeActive ? ' active' : ''}" aria-hidden="true"></div>`);
+      }
+    });
+    flowEl.innerHTML = parts.join('');
+  }
+
+  function renderPromptPanel() {
+    const info = modeInfo(promptMode);
+    const curPrompt = promptTextFor(promptMode);
     const savedPrompt = info.prompt || info.defaultPrompt || '';
     const dirty = curPrompt.trim() !== savedPrompt.trim();
     const isCustomized = !!info.customized || curPrompt.trim() !== (info.defaultPrompt || '').trim();
+    const isAdmin = !model?.cloudMode || model?.role === 'admin';
 
     if (modeBar) {
       modeBar.querySelectorAll('[data-direct-mode]').forEach(btn => {
-        const active = btn.dataset.directMode === mode;
+        const active = btn.dataset.directMode === promptMode;
         btn.classList.toggle('active', active);
-        btn.setAttribute('aria-checked', String(active));
-        btn.disabled = sending || importing || savingPrompt;
+        btn.setAttribute('aria-selected', String(active));
+        btn.disabled = running || importing || savingPrompt;
       });
     }
     if (modeDesc) modeDesc.textContent = info.shortDesc || '';
-    if (info.placeholder) draft.placeholder = info.placeholder;
     if (promptInput && promptInput.value !== curPrompt) promptInput.value = curPrompt;
-    if (promptInput) promptInput.disabled = sending || importing || savingPrompt;
+    if (promptInput) promptInput.disabled = running || importing || savingPrompt;
     if (promptBadge) {
       promptBadge.textContent = dirty ? '有未保存改动' : '已自定义';
       promptBadge.classList.toggle('hidden', !isCustomized && !dirty);
       promptBadge.classList.toggle('pending', dirty);
       promptBadge.classList.toggle('approved', !dirty && isCustomized);
     }
-    const isAdmin = !model?.cloudMode || model?.role === 'admin';
     if (promptSave) {
-      promptSave.disabled = sending || importing || savingPrompt || !dirty || !isAdmin;
+      promptSave.disabled = running || importing || savingPrompt || !dirty || !isAdmin;
       promptSave.title = isAdmin ? '' : '部员模式下修改仅用于本次审稿；保存全局默认需管理员口令';
     }
     if (promptReset) {
-      promptReset.disabled = sending || importing || savingPrompt || !isAdmin || (!info.customized && curPrompt.trim() === (info.defaultPrompt || '').trim());
+      promptReset.disabled = running || importing || savingPrompt || !isAdmin || (!info.customized && curPrompt.trim() === (info.defaultPrompt || '').trim());
       promptReset.title = isAdmin ? '' : '恢复全局默认提示词需管理员口令';
     }
     if (promptState) {
       promptState.textContent = !isAdmin
         ? '当前为部员模式：可直接修改提示词用于本次审稿；保存为全员默认需管理员口令。'
         : dirty
-          ? '已临时修改：本次发送即按此提示词审稿；点击“保存为本机默认”可长期保留。'
+          ? '已临时修改：本次运行即按此提示词审稿；点击“保存为默认”可长期保留。'
           : info.customized
             ? '当前使用已保存的自定义提示词；随时可继续修改或恢复默认。'
-            : '修改后本次审稿直接生效；点击“保存为本机默认”可长期保留。';
+            : '修改后本次审稿直接生效；点击“保存为默认”可长期保留。';
     }
   }
 
+  function renderOfflineHTML(findings) {
+    if (!findings?.length) {
+      return '<div class="wf-empty-ok">✓ 离线规则扫描完成：未发现命中字词、引号或固定词序的硬性错误。</div>';
+    }
+    return `<div class="wf-offline-list">${findings.map((f, i) => `<div class="wf-offline-item"><div class="wf-offline-top"><span>#${i + 1} · ${esc(f.category || '离线规则')} · 第 ${Number(f.line || 1)} 行</span><span>${esc(f.id || '')}</span></div><div class="wf-offline-words"><del>${esc(f.original)}</del>${f.replacement !== null ? `<span>→</span><ins>${esc(f.replacement)}</ins>` : '<span class="pill pending">请人工核实</span>'}</div><p class="wf-offline-reason">${esc(f.reason || '请结合语境核对规范表述。')}</p></div>`).join('')}</div>`;
+  }
+
+  function renderNodeReportBlock(n, r) {
+    const meta = [];
+    if (r.model) meta.push(r.model);
+    if (r.ms != null) meta.push(`${(r.ms / 1000).toFixed(1)}s`);
+    if (r.usage?.total_tokens) meta.push(`${r.usage.total_tokens.toLocaleString()} tokens`);
+    if (n.id === 'context' && r.ruleCount != null) meta.push(`覆盖 ${r.ruleCount} 条语境规则`);
+    const metaHTML = meta.length ? `<span class="meta">${esc(meta.join(' · '))}</span>` : '';
+
+    if (r.status === 'running') {
+      return `<section class="wf-report-block"><div class="wf-report-head"><h3><span class="wf-num">${n.num}</span>${esc(n.name)}</h3><span class="pill semantic">运行中…</span></div><div class="wf-report-body">正在独立执行「${esc(n.name)}」，请稍候…</div></section>`;
+    }
+    if (r.status === 'error') {
+      return `<section class="wf-report-block"><div class="wf-report-head"><h3><span class="wf-num">${n.num}</span>${esc(n.name)}</h3><span class="pill pending">未完成</span></div><div class="wf-report-body" style="color:#b91c1c">${esc(r.error || '执行失败')}</div></section>`;
+    }
+    if (r.status === 'stopped') {
+      return `<section class="wf-report-block"><div class="wf-report-head"><h3><span class="wf-num">${n.num}</span>${esc(n.name)}</h3><span class="pill">已手动停止</span></div><div class="wf-report-body">已按你的要求停止运行此节点。</div></section>`;
+    }
+    if (r.status === 'done') {
+      const contentHTML = n.id === 'offline'
+        ? renderOfflineHTML(r.findings)
+        : `<div class="wf-report-body">${esc(r.reply || '')}</div>`;
+      const truncWarn = r.truncated ? '<div class="notice" style="margin-top:12px">提示：本节点回复已达输出上限，可在「设置与更新」调高单次输出上限后重试。</div>' : '';
+      return `<section class="wf-report-block"><div class="wf-report-head"><h3><span class="wf-num">${n.num}</span>${esc(n.name)}</h3>${metaHTML}</div>${contentHTML}${truncWarn}</section>`;
+    }
+    return '';
+  }
+
+  function renderResults() {
+    if (!resultTabsEl) return;
+    const visibleNodes = NODES.filter(n => enabled.has(n.id) || nodeRuns[n.id]);
+    if (activeTab !== 'all' && !visibleNodes.some(n => n.id === activeTab)) {
+      activeTab = visibleNodes[0]?.id || 'all';
+    }
+
+    const tabs = visibleNodes.map(n => {
+      const r = nodeRuns[n.id];
+      let badge = '';
+      if (r?.status === 'running') badge = '<span class="wf-rtab-badge run">运行中</span>';
+      else if (r?.status === 'error') badge = '<span class="wf-rtab-badge warn">失败</span>';
+      else if (r?.status === 'done') {
+        if (n.id === 'offline') badge = `<span class="wf-rtab-badge ${r.findings?.length ? 'warn' : 'ok'}">${r.findings?.length || 0}处</span>`;
+        else badge = '<span class="wf-rtab-badge ok">完成</span>';
+      }
+      return `<button type="button" role="tab" class="wf-rtab${activeTab === n.id ? ' active' : ''}" data-wf-rtab="${n.id}" aria-selected="${activeTab === n.id}">${n.num} ${esc(n.name)}${badge}</button>`;
+    });
+    if (visibleNodes.length > 1) {
+      tabs.push(`<button type="button" role="tab" class="wf-rtab${activeTab === 'all' ? ' active' : ''}" data-wf-rtab="all" aria-selected="${activeTab === 'all'}">全部汇总</button>`);
+    }
+    resultTabsEl.innerHTML = tabs.join('');
+
+    const box = $('direct-response');
+    const hasAnyRun = Object.keys(nodeRuns).length > 0;
+    const hasAnyDone = anyDone();
+
+    if (!hasAnyRun) {
+      box.classList.remove('has-result');
+      box.textContent = '各节点将独立输出完整意见，不压缩字数、不丢失细节；点击上方节点即可自由切换查看，或切换至「全部汇总」。';
+    } else if (activeTab === 'all') {
+      const html = visibleNodes.map(n => nodeRuns[n.id] ? renderNodeReportBlock(n, nodeRuns[n.id]) : '').filter(Boolean).join('');
+      box.classList.toggle('has-result', !!html);
+      box.innerHTML = html || '<p class="hint">等待节点运行结果…</p>';
+    } else {
+      const targetNode = NODES.find(n => n.id === activeTab);
+      const r = targetNode && nodeRuns[targetNode.id];
+      if (targetNode && r) {
+        box.classList.add('has-result');
+        box.innerHTML = renderNodeReportBlock(targetNode, r);
+      } else {
+        box.classList.remove('has-result');
+        box.textContent = `节点「${targetNode ? targetNode.name : ''}」尚未运行。点击左侧「开始一键审稿」执行。`;
+      }
+    }
+
+    const currentDone = activeTab === 'all' ? hasAnyDone : nodeRuns[activeTab]?.status === 'done';
+    if (copyCurrentBtn) copyCurrentBtn.disabled = !currentDone;
+    if (copyAllBtn) copyAllBtn.disabled = !hasAnyDone;
+    if (exportBtn) exportBtn.disabled = !hasAnyDone;
+
+    const totalTokens = NODES.reduce((sum, n) => sum + (nodeRuns[n.id]?.usage?.total_tokens || 0), 0);
+    const doneCount = NODES.filter(n => nodeRuns[n.id]?.status === 'done').length;
+    $('direct-meta').textContent = hasAnyDone
+      ? `已完成 ${doneCount} 个节点${totalTokens ? ` · 合计 ${totalTokens.toLocaleString()} tokens` : ''}`
+      : '';
+    $('direct-meta').classList.toggle('hidden', !hasAnyDone);
+  }
+
   function render() {
-    renderMode();
+    renderFlow();
+    renderPromptPanel();
+    renderResults();
+
     const overLimit = draft.value.length > 50000;
     $('direct-count').textContent = `${draft.value.length.toLocaleString()} / 50,000 字`;
-    draft.disabled = sending || importing; send.disabled = sending || importing || overLimit; importer.disabled = sending || importing;
-    form.setAttribute('aria-busy', String(sending || importing));
-    send.textContent = sending ? 'AI 正在审稿…' : '发送给 AI 审稿 →';
-    $('direct-copy').disabled = !result;
-    const changed = result && result.draft !== draft.value;
-    const modeChanged = result && (result.mode || 'general') !== mode;
-    const promptChanged = result && (result.prompt || '') !== activePromptText().trim();
+    draft.disabled = running || importing;
+    send.disabled = running || importing || overLimit || enabled.size === 0;
+    if (importer) importer.disabled = running || importing;
+    if (demoBtn) demoBtn.disabled = running || importing;
+    if (stopBtn) {
+      stopBtn.classList.toggle('hidden', !running);
+      stopBtn.disabled = !running || stopRequested;
+      stopBtn.textContent = stopRequested ? '正在等待当前节点结束…' : '■ 停止后续节点';
+    }
+    form.setAttribute('aria-busy', String(running || importing));
+    send.textContent = running ? '工作流运行中…' : `▶ 开始一键审稿（${enabled.size} 个节点）`;
+
     const warnings = [];
     if (overLimit) warnings.push('稿件超过50,000字，请缩短后发送；当前文字仍保留。');
-    if (changed) warnings.push('稿件已改动，下方保留的是上一次的意见，请重新发送审稿。');
-    else if (modeChanged) warnings.push('审稿标准已切换，下方保留的是上一次的意见，可重新发送审稿。');
-    else if (promptChanged) warnings.push('审稿提示词已修改，下方保留的是上一次的意见，可重新发送审稿。');
-    if (result?.truncated) warnings.push('本次回答达到输出上限，下方仅为已收到的部分意见，尚未完成。可提高设置中的输出上限，或缩短稿件后重新发送。');
-    $('direct-warning').textContent = warnings.join('\n'); $('direct-warning').classList.toggle('hidden', !warnings.length);
-    $('direct-response').textContent = result?.reply || 'AI 将按主次轻重逐条给出原句、建议改法和理由，供你核对。';
-    $('direct-response').classList.toggle('has-result', !!result);
-    const modeTag = result?.modeLabel ? `${result.modeLabel} · ` : '';
-    $('direct-meta').textContent = result ? `${modeTag}${result.model} · ${result.saved}${result.usage?.total_tokens ? ` · ${result.usage.total_tokens.toLocaleString()} tokens` : ''}` : '';
-    $('direct-meta').classList.toggle('hidden', !result);
+    if (enabled.size === 0) warnings.push('请至少在上方工作流画布中启用 1 个审校节点。');
+    if (lastDraft && anyDone() && lastDraft !== draft.value) warnings.push('稿件已改动，右侧保留的是上一次的审稿报告，可重新点击「开始一键审稿」。');
+    $('direct-warning').textContent = warnings.join('\n');
+    $('direct-warning').classList.toggle('hidden', !warnings.length);
   }
 
-  function setMode(nextMode) {
-    if (sending || importing || savingPrompt) return;
-    if (!FALLBACK_MODES[nextMode] && !(model?.directReviewModes || []).some(m => m.id === nextMode)) nextMode = 'general';
-    mode = nextMode;
-    error();
-    render();
-  }
-  window.setDirectReviewMode = setMode;
-  window.syncDirectReviewModes = () => render();
-  window.loadDraftIntoDirectReview = text => {
-    if (sending || importing) return;
-    draft.value = String(text || '');
-    error();
-    $('direct-status').textContent = '已从「稿件审校」带入稿件，请选择审稿标准后点击“发送给 AI 审稿”。';
-    render();
-  };
-  window.clearDirectReviewDraft = () => {
-    draft.value = '';
-    result = null;
-    for (const k of Object.keys(editedPrompts)) delete editedPrompts[k];
-    error();
-    $('direct-status').textContent = '等待发送稿件。';
-    render();
-  };
-
-  if (modeBar) {
-    modeBar.addEventListener('click', e => {
-      const btn = e.target.closest('[data-direct-mode]');
-      if (btn) setMode(btn.dataset.directMode);
+  // Event bindings: Workflow Canvas
+  if (flowEl) {
+    flowEl.addEventListener('change', e => {
+      const toggle = e.target.closest('[data-wf-toggle]');
+      if (!toggle || running) return;
+      const id = toggle.dataset.wfToggle;
+      if (toggle.checked) {
+        enabled.add(id);
+        activeTab = id;
+        if (FALLBACK_MODES[id]) promptMode = id;
+      } else {
+        enabled.delete(id);
+      }
+      error();
+      render();
+    });
+    flowEl.addEventListener('click', e => {
+      if (e.target.closest('.wf-switch')) return;
+      const editBtn = e.target.closest('[data-wf-prompt]');
+      if (editBtn) {
+        const id = editBtn.dataset.wfPrompt;
+        promptMode = id;
+        if (promptBox) promptBox.open = true;
+        render();
+        promptInput?.focus();
+        return;
+      }
+      const card = e.target.closest('[data-wf-node]');
+      if (card) {
+        const id = card.dataset.wfNode;
+        activeTab = id;
+        if (FALLBACK_MODES[id]) promptMode = id;
+        render();
+      }
     });
   }
 
-  if (promptInput) {
-    promptInput.addEventListener('input', () => {
-      editedPrompts[mode] = promptInput.value;
+  document.querySelectorAll('[data-wf-preset]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      if (running || importing) return;
+      const key = btn.dataset.wfPreset;
+      const list = PRESETS[key];
+      if (!list) return;
+      enabled = new Set(list);
+      activeTab = list[list.length - 1];
+      const aiNode = [...list].reverse().find(id => FALLBACK_MODES[id]);
+      if (aiNode) promptMode = aiNode;
       error();
+      render();
+    });
+  });
+
+  if (resultTabsEl) {
+    resultTabsEl.addEventListener('click', e => {
+      const btn = e.target.closest('[data-wf-rtab]');
+      if (!btn) return;
+      activeTab = btn.dataset.wfRtab;
+      if (FALLBACK_MODES[activeTab]) promptMode = activeTab;
       render();
     });
   }
 
+  // Prompt Editor bindings
+  if (modeBar) {
+    modeBar.addEventListener('click', e => {
+      const btn = e.target.closest('[data-direct-mode]');
+      if (!btn || running || importing || savingPrompt) return;
+      promptMode = btn.dataset.directMode;
+      error();
+      render();
+    });
+  }
+  if (promptInput) {
+    promptInput.addEventListener('input', () => {
+      editedPrompts[promptMode] = promptInput.value;
+      error();
+      render();
+    });
+  }
   if (promptSave) {
     promptSave.addEventListener('click', async () => {
-      if (sending || importing || savingPrompt) return;
-      const value = activePromptText().trim();
+      if (running || importing || savingPrompt) return;
+      const value = promptTextFor(promptMode).trim();
       if (!value) { error('审稿提示词不能为空；如需还原请点击“恢复默认提示词”。'); promptInput?.focus(); return; }
       savingPrompt = true; error(); render();
       try {
-        const res = await api('/api/ai/direct-review/prompt', { mode, prompt: value });
+        const res = await api('/api/ai/direct-review/prompt', { mode: promptMode, prompt: value });
         if (model && res.directReviewModes) model.directReviewModes = res.directReviewModes;
-        delete editedPrompts[mode];
-        toast(`「${currentModeInfo().label}」提示词已保存为本机默认`);
+        delete editedPrompts[promptMode];
+        toast(`「${modeInfo(promptMode).label}」提示词已保存为默认`);
       } catch (e) { error(e.message); }
       finally { savingPrompt = false; render(); }
     });
   }
-
   if (promptReset) {
     promptReset.addEventListener('click', async () => {
-      if (sending || importing || savingPrompt) return;
+      if (running || importing || savingPrompt) return;
       savingPrompt = true; error(); render();
       try {
-        const res = await api('/api/ai/direct-review/prompt', { mode, reset: true });
+        const res = await api('/api/ai/direct-review/prompt', { mode: promptMode, reset: true });
         if (model && res.directReviewModes) model.directReviewModes = res.directReviewModes;
-        delete editedPrompts[mode];
-        toast(`「${currentModeInfo().label}」已恢复为默认提示词`);
+        delete editedPrompts[promptMode];
+        toast(`「${modeInfo(promptMode).label}」已恢复为默认提示词`);
       } catch (e) { error(e.message); }
       finally { savingPrompt = false; render(); }
     });
   }
 
+  if (stopBtn) {
+    stopBtn.addEventListener('click', () => {
+      if (!running) return;
+      stopRequested = true;
+      $('direct-status').textContent = '已请求停止，当前节点结束后将不再运行后续节点…';
+      render();
+    });
+  }
+
+  if (demoBtn) {
+    demoBtn.addEventListener('click', () => {
+      if (running || importing) return;
+      draft.value = '党建引领|应用经济学院开展党务工作培训会\n\n2026年11月20日，国家教育部指导下的中国社会科学院大学应用经济学院召开会议，深入学习习近平新时代中国特色社会主义思想，探讨一带一路和双碳背景下的基层党建工作。分团委是先进青年组织，要引导青年树立正确的人生观、世界观、价值观。会上有同学提出可以成立跨校党建联盟或功能型党组织推进联建共建。\n\n供稿：张同学';
+      error();
+      $('direct-status').textContent = '已填入综合测试样文（含离线错词、语境风险与新闻稿规范要点），可直接点击「开始一键审稿」。';
+      render();
+    });
+  }
+
+  // Main Workflow Execution
   draft.addEventListener('input', () => { error(); render(); });
   form.addEventListener('submit', async e => {
-    e.preventDefault(); if (sending || importing || savingPrompt) return;
+    e.preventDefault();
+    if (running || importing || savingPrompt) return;
     const text = draft.value;
-    const customPrompt = activePromptText().trim();
     if (!text.trim()) { error('请先放入稿件。'); draft.focus(); return; }
     if (text.length > 50000) { error('稿件不能超过50,000字。'); return; }
-    if (!customPrompt) { error('审稿提示词不能为空，请填写提示词或恢复默认。'); return; }
-    if (!model?.ai?.hasKey) { navigate('settings'); toast('请先填写并保存 DeepSeek API 密钥，再到AI全文审稿发送稿件'); return; }
-    const info = currentModeInfo();
-    sending = true; error(); $('direct-status').textContent = `正在按「${info.label}」等待 DeepSeek 返回意见，请稍候；可以切换页面，返回后继续查看。`; render();
+
+    const queue = NODES.filter(n => enabled.has(n.id));
+    if (!queue.length) { error('请至少在上方工作流画布中启用 1 个审校节点。'); return; }
+
+    const needsAI = queue.some(n => n.needsAI);
+    if (needsAI && !model?.ai?.hasKey) {
+      navigate('settings');
+      toast('已勾选 AI 节点，请先填写并保存 DeepSeek API 密钥（或仅勾选「① 离线规则初校」离线检查）');
+      return;
+    }
+
+    running = true;
+    stopRequested = false;
+    lastDraft = text;
+    nodeRuns = {};
+    for (const n of queue) nodeRuns[n.id] = { status: 'idle' };
+    activeTab = queue[0].id;
+    error();
+    render();
+
+    let offlineTerms = [];
+    let completed = 0;
+    let failed = 0;
+
     try {
-      const data = await api('/api/ai/direct-review', { text, mode, prompt: customPrompt });
-      result = { ...data, draft: text, mode: data.mode || mode, modeLabel: data.modeLabel || info.label, prompt: customPrompt, saved: new Date().toLocaleString('zh-CN') };
-      $('direct-status').textContent = data.truncated ? '已收到部分意见，请查看下方提示。' : `已按「${result.modeLabel}」返回审稿意见，请逐条核对。`;
-    } catch (e) { error(e.message); $('direct-status').textContent = '本次审稿未完成，稿件已保留，可重试。'; }
-    finally { sending = false; render(); }
+      for (let i = 0; i < queue.length; i++) {
+        const n = queue[i];
+        if (stopRequested) {
+          nodeRuns[n.id] = { status: 'stopped' };
+          continue;
+        }
+        nodeRuns[n.id] = { status: 'running' };
+        $('direct-status').textContent = `正在运行节点 [${i + 1}/${queue.length}] ${n.num} ${n.name}…`;
+        render();
+        const t0 = Date.now();
+        try {
+          if (n.id === 'offline') {
+            const data = await api('/api/scan', { text });
+            const findings = data.findings || [];
+            offlineTerms = [...new Set(findings.map(f => f.original).filter(Boolean))].slice(0, 20);
+            nodeRuns[n.id] = { status: 'done', findings, ms: Date.now() - t0, saved: new Date().toLocaleString('zh-CN') };
+          } else if (n.id === 'context') {
+            const data = await api('/api/ai/context-rules-review', { text });
+            nodeRuns[n.id] = { status: 'done', ...data, ms: Date.now() - t0, saved: new Date().toLocaleString('zh-CN') };
+          } else {
+            const customPrompt = promptTextFor(n.id).trim();
+            const data = await api('/api/ai/direct-review', { text, mode: n.id, prompt: customPrompt, skipTerms: offlineTerms });
+            nodeRuns[n.id] = { status: 'done', ...data, ms: Date.now() - t0, saved: new Date().toLocaleString('zh-CN') };
+          }
+          completed++;
+          activeTab = n.id;
+        } catch (err) {
+          failed++;
+          nodeRuns[n.id] = { status: 'error', error: err.message || '执行失败', ms: Date.now() - t0 };
+        }
+        render();
+      }
+      if (stopRequested) {
+        $('direct-status').textContent = `已停止后续节点：已完成 ${completed} 个节点${failed ? `，${failed} 个失败` : ''}。`;
+      } else if (failed) {
+        $('direct-status').textContent = `工作流结束：成功 ${completed} 个节点，${failed} 个节点未完成；点击各节点可查看详情。`;
+      } else {
+        $('direct-status').textContent = `全部 ${completed} 个审校节点已完成！点击上方任意节点查看完整独立报告，或一键复制全部意见。`;
+      }
+    } finally {
+      running = false;
+      stopRequested = false;
+      render();
+    }
   });
+
   importer.addEventListener('click', () => fileInput.click());
   fileInput.addEventListener('change', async e => {
-    const file = e.target.files[0]; e.target.value = ''; if (!file || sending || importing) return;
-    importing = true; error(); $('direct-status').textContent = '正在本机提取文件文字，不会自动发送给 AI。'; render();
+    const file = e.target.files[0]; e.target.value = ''; if (!file || running || importing) return;
+    importing = true; error(); $('direct-status').textContent = '正在提取文件文字，不会自动发送给 AI。'; render();
     try {
       const parsed = await parseSelectedFile(file);
       if (!parsed.text?.trim()) throw new Error('文件没有可用文字，请直接粘贴正文。');
       if (parsed.text.length > 50000) throw new Error('文件正文超过50,000字，请选取需要审稿的部分粘贴。');
-      draft.value = parsed.text; $('direct-status').textContent = '稿件已导入，核对后点击“发送给 AI 审稿”。';
+      draft.value = parsed.text;
+      $('direct-status').textContent = '稿件已导入，在上方确认审校节点后点击「开始一键审稿」。';
     } catch (e) { error(e.message); $('direct-status').textContent = '文件未导入，原有稿件保留。'; }
     finally { importing = false; render(); }
   });
-  $('direct-copy').addEventListener('click', async () => {
-    if (!result) return;
-    try { await navigator.clipboard.writeText(result.reply); toast('审稿意见已复制'); }
-    catch { error('浏览器未允许自动复制，请选中审稿意见后手动复制。'); }
-  });
+
+  if (copyCurrentBtn) {
+    copyCurrentBtn.addEventListener('click', async () => {
+      const text = activeTab === 'all' ? buildCombinedPlain() : plainTextForNode(NODES.find(n => n.id === activeTab) || {});
+      if (!text) return;
+      try { await navigator.clipboard.writeText(text); toast('当前节点意见已复制'); }
+      catch { error('浏览器未允许自动复制，请手动选中文字复制。'); }
+    });
+  }
+  if (copyAllBtn) {
+    copyAllBtn.addEventListener('click', async () => {
+      const text = buildCombinedPlain();
+      if (!text) return;
+      try { await navigator.clipboard.writeText(text); toast('全部节点汇总意见已复制'); }
+      catch { error('浏览器未允许自动复制，请手动选中文字复制。'); }
+    });
+  }
+  if (exportBtn) {
+    exportBtn.addEventListener('click', () => {
+      const md = buildCombinedMarkdown();
+      if (!md) return;
+      const stamp = new Date().toISOString().slice(0, 16).replace(/[:T]/g, '-');
+      download(`懒人一键审稿报告_${stamp}.md`, md, 'text/markdown;charset=utf-8');
+      toast('已导出完整审稿报告 (.md)');
+    });
+  }
+
+  // Public cross-page integration hooks
+  window.setDirectReviewMode = modeId => {
+    if (running || importing) return;
+    if (modeId === 'college-doc') {
+      enabled = new Set(PRESETS.doc);
+      promptMode = 'college-doc';
+      activeTab = 'college-doc';
+    } else if (modeId === 'college-news') {
+      enabled = new Set(PRESETS.news);
+      promptMode = 'college-news';
+      activeTab = 'college-news';
+    } else {
+      enabled = new Set(PRESETS.general);
+      promptMode = 'general';
+      activeTab = 'general';
+    }
+    error();
+    render();
+  };
+  window.syncDirectReviewModes = () => render();
+  window.loadDraftIntoDirectReview = text => {
+    if (running || importing) return;
+    draft.value = String(text || '');
+    error();
+    $('direct-status').textContent = '已从「稿件审校」带入稿件，在上方勾选需要的审校节点后即可开始。';
+    render();
+  };
+  window.clearDirectReviewDraft = () => {
+    draft.value = '';
+    lastDraft = '';
+    nodeRuns = {};
+    for (const k of Object.keys(editedPrompts)) delete editedPrompts[k];
+    error();
+    $('direct-status').textContent = '在上方自由开关任意审校节点，放入稿件后点击「开始一键审稿」。';
+    render();
+  };
+
   render();
 })();

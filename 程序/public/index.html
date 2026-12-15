@@ -3,11 +3,11 @@
 <head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>应用经济学院团委宣传部审校工作台</title><link rel="stylesheet" href="/style.css"><link rel="stylesheet" href="/readability.css"><link rel="stylesheet" href="/direct-review.css"><script src="/engine.js" defer></script><script src="/view-state.js" defer></script><script src="/app.js" defer></script><script src="/direct-review.js" defer></script></head>
 <body>
 <aside class="sidebar">
-  <div class="brand"><div>宣传工作台<span>PUBLICATION REVIEW</span></div></div>
-  <div class="side-label">宣传部工作台</div>
+  <div class="brand"><div>宣传工作台<span>PUBLICATION REVIEW · V2.7</span></div></div>
+  <div class="side-label">审校工作台</div>
   <nav aria-label="主导航">
-    <button data-page="review" class="active"><span>▤</span>稿件审校</button>
-    <button data-page="direct-review"><span>✦</span>AI全文审稿</button>
+    <button data-page="direct-review" class="active"><span>✦</span>懒人一键审稿</button>
+    <button data-page="review"><span>▤</span>稿件审校</button>
     <button data-page="library"><span>▧</span>资料库<i id="library-badge"></i></button>
     <button data-page="rules"><span>☷</span>离线规则库<i id="rules-badge"></i></button>
     <button data-page="context-rules"><span>◈</span>语境规则库<i id="context-rules-badge"></i></button>
@@ -18,16 +18,72 @@
   </nav>
 </aside>
 <main>
-  <header class="topbar"><span id="breadcrumb">工作台 / 稿件审校</span><div><span class="local-badge" id="env-badge"><i></i>正在连接工作台…</span><button class="text-button hidden" id="cloud-logout">切换身份 / 退出登录</button><button class="text-button hidden" id="quit">退出软件</button></div></header>
+  <header class="topbar"><span id="breadcrumb">工作台 / 懒人一键审稿</span><div><span class="local-badge" id="env-badge"><i></i>正在连接工作台…</span><button class="text-button hidden" id="cloud-logout">切换身份 / 退出登录</button><button class="text-button hidden" id="quit">退出软件</button></div></header>
   <div class="content">
-    <section id="page-review" class="page">
-      <div class="eyebrow">PUBLICATION REVIEW</div><h1>应用经济学院团委宣传部审校工作台</h1>
+    <section id="page-direct-review" class="page" aria-labelledby="direct-title">
+      <div class="eyebrow">WORKFLOW STUDIO · V2.7</div><h1 id="direct-title">懒人一键审稿</h1>
+      <section class="wf-canvas" id="wf-canvas" aria-label="可视化审稿工作流编排">
+        <div class="wf-canvas-bar">
+          <div class="wf-canvas-title"><span class="wf-dot"></span><strong>可视化审校流水线</strong><span id="wf-selected-summary" class="wf-pill">已启用 3 / 5 个节点</span></div>
+          <div class="wf-presets" role="group" aria-label="快捷组合预设">
+            <span class="wf-presets-label">快捷组合：</span>
+            <button type="button" class="wf-preset-btn" data-wf-preset="news">新闻稿全套</button>
+            <button type="button" class="wf-preset-btn" data-wf-preset="general">仅通用审稿</button>
+            <button type="button" class="wf-preset-btn" data-wf-preset="doc">公文全套</button>
+            <button type="button" class="wf-preset-btn" data-wf-preset="all">全节点满配</button>
+          </div>
+        </div>
+        <div id="wf-flow" class="wf-flow" role="list" aria-label="审稿流水线节点"></div>
+      </section>
+      <div class="direct-review-grid">
+        <section class="panel direct-editor">
+          <div class="panel-heading"><div><span class="step">01</span><h2>放入完整稿件</h2></div><div class="editor-head-tools"><button type="button" class="text-button" id="direct-demo">填入样文</button><button type="button" class="text-button" id="direct-import">导入文件</button></div></div>
+          <form id="direct-form">
+            <div class="label-row"><label for="direct-draft">稿件正文（可包含标题与署名）</label><span id="direct-count">0 / 50,000 字</span></div>
+            <textarea id="direct-draft" rows="15" placeholder="粘贴新闻稿或公文全文。点击下方按钮后，系统将按上方亮起的节点依次独立审校，各节点互不污染上下文，完整保留全部审稿意见。" required></textarea>
+            <details class="direct-prompt" id="direct-prompt-box">
+              <summary><span>查看 / 编辑 AI 节点提示词</span><span id="direct-prompt-badge" class="pill hidden">已自定义</span></summary>
+              <div id="direct-mode-bar" class="direct-mode-bar" role="tablist" aria-label="选择要编辑提示词的节点">
+                <button type="button" class="mode-chip active" data-direct-mode="general" aria-selected="true">通用新闻稿</button>
+                <button type="button" class="mode-chip" data-direct-mode="college-news" aria-selected="false">本院新闻稿规范</button>
+                <button type="button" class="mode-chip" data-direct-mode="college-doc" aria-selected="false">本院公文规范</button>
+              </div>
+              <p id="direct-mode-desc" class="direct-mode-desc"></p>
+              <textarea id="direct-prompt-input" rows="8" maxlength="8000" aria-label="当前节点审稿提示词" placeholder="在这里填写你希望该节点 AI 遵循的审稿要求…"></textarea>
+              <div class="direct-prompt-actions">
+                <button type="button" id="direct-prompt-save">保存为默认</button>
+                <button type="button" class="text-button" id="direct-prompt-reset">恢复默认提示词</button>
+                <span id="direct-prompt-state" class="hint">修改后本次审稿直接生效；管理员点击“保存为默认”可长期保留。</span>
+              </div>
+            </details>
+            <p class="hint">本地离线节点 0 费用秒出；已勾选的 AI 节点将按顺序独立调用 DeepSeek 接口，避免单次上下文过载。</p>
+            <div class="editor-actions">
+              <button class="primary wf-run-btn" id="direct-send" type="submit">▶ 开始一键审稿</button>
+              <button type="button" class="hidden" id="direct-stop">■ 停止后续节点</button>
+              <button type="button" class="text-button" data-page="settings">设置 AI 接口</button>
+            </div>
+          </form><input id="direct-file" type="file" accept=".txt,.md,.docx,.pdf" hidden>
+        </section>
+        <section class="panel direct-results" aria-labelledby="direct-result-title">
+          <div class="panel-heading"><div><span class="step">02</span><h2 id="direct-result-title">分节点审稿报告</h2></div><div class="direct-result-tools"><button type="button" id="direct-copy-current" disabled>复制本页</button><button type="button" class="primary" id="direct-copy" disabled>复制全部意见</button><button type="button" class="text-button" id="direct-export" disabled>导出 .md</button></div></div>
+          <div id="wf-result-tabs" class="wf-result-tabs" role="tablist" aria-label="切换查看各节点报告"></div>
+          <p id="direct-status" class="hint" role="status">在上方自由开关任意审校节点，放入稿件后点击「开始一键审稿」。</p>
+          <div id="direct-error" class="notice hidden" role="alert"></div>
+          <div id="direct-warning" class="notice hidden"></div>
+          <p id="direct-meta" class="meta hidden"></p>
+          <div id="direct-response" class="direct-response" aria-label="审稿结果">各节点将独立输出完整意见，不压缩字数、不丢失细节；点击上方节点即可自由切换查看，或切换至「全部汇总」。</div>
+          <p class="hint direct-result-note">审稿意见仅在当前页面保留，退出前请复制或导出保存。AI 判断仍需人工复核。</p>
+        </section>
+      </div>
+    </section>
+    <section id="page-review" class="page hidden">
+      <div class="eyebrow">MANUAL PROOFREADING</div><h1>稿件审校</h1>
       <div id="overview" class="stats"></div>
       <div class="workspace">
         <section class="panel editor-panel"><div class="panel-heading"><div><span class="step">01</span><h2>放入稿件</h2></div><button class="text-button" data-action="demo">填入测试样文</button></div>
           <label for="draft-title">稿件标题</label><input id="draft-title" maxlength="200" placeholder="填写标题（可选）">
           <div class="label-row"><label for="draft">稿件正文</label><span id="char-count">0 / 50,000 字</span></div><textarea id="draft" placeholder="在这里粘贴稿件。离线检查不会发送稿件；只有主动点击联网 AI 时才会向所配置的接口提交内容。"></textarea>
-          <div class="editor-actions"><button class="primary" id="scan">开始离线检查 <span>→</span></button><button id="prepare-ai">准备 AI 审校</button><button type="button" id="send-to-direct">去 AI 全文审稿 →</button><button class="text-button" id="draft-import">导入文件</button></div>
+          <div class="editor-actions"><button class="primary" id="scan">开始离线检查 <span>→</span></button><button id="prepare-ai">准备 AI 审校</button><button type="button" id="send-to-direct">去懒人一键审稿 →</button><button class="text-button" id="draft-import">导入文件</button></div>
           <p class="hint" id="draft-hint">原稿保留，采纳的修改会显示在右侧预览中。稿件仅在点击“保存记录”后写入数据库。</p>
         </section>
         <section class="panel results-panel"><div class="panel-heading"><div><span class="step">02</span><h2>核对与修改</h2></div><span id="result-count" class="pill">等待检查</span></div>
@@ -37,24 +93,6 @@
         </section>
       </div>
       <div class="footnote">检查结果用于初校；活动事实、人名职务、引文语境和最终发布由人工核对。</div>
-    </section>
-    <section id="page-direct-review" class="page hidden" aria-labelledby="direct-title">
-      <div class="eyebrow">AI DRAFT REVIEW</div><h1 id="direct-title">AI全文审稿</h1>
-      <div class="direct-review-grid">
-        <section class="panel direct-editor"><div class="panel-heading"><div><span class="step">01</span><h2>放入完整稿件</h2></div><button type="button" class="text-button" id="direct-import">导入文件</button></div>
-          <form id="direct-form">
-            <div class="direct-mode-wrap"><div class="label-row"><label>审稿标准</label><span id="direct-mode-desc" class="direct-mode-desc">检查错敏词、语句通顺与党团表述（原默认模式）</span></div><div id="direct-mode-bar" class="direct-mode-bar" role="radiogroup" aria-label="选择审稿标准"><button type="button" class="mode-chip active" data-direct-mode="general" aria-checked="true">通用新闻稿</button><button type="button" class="mode-chip" data-direct-mode="college-news" aria-checked="false">本院新闻稿规范</button><button type="button" class="mode-chip" data-direct-mode="college-doc" aria-checked="false">本院公文规范</button></div></div>
-            <div class="label-row"><label for="direct-draft">稿件（可包含标题）</label><span id="direct-count">0 / 50,000 字</span></div><textarea id="direct-draft" rows="15" placeholder="在这里粘贴标题和正文。AI会直接阅读稿件，不检索本机资料或规则库。" required></textarea>
-            <details class="direct-prompt" id="direct-prompt-box"><summary><span>查看 / 编辑审稿提示词</span><span id="direct-prompt-badge" class="pill hidden">已自定义</span></summary><textarea id="direct-prompt-input" rows="8" maxlength="8000" aria-label="当前审稿提示词" placeholder="在这里填写你希望 AI 遵循的审稿要求…"></textarea><div class="direct-prompt-actions"><button type="button" id="direct-prompt-save">保存为本机默认</button><button type="button" class="text-button" id="direct-prompt-reset">恢复默认提示词</button><span id="direct-prompt-state" class="hint">修改后本次审稿直接生效；点击“保存为本机默认”可长期保留。</span></div></details>
-            <p class="hint">使用“设置与更新”中已保存的 DeepSeek 配置。点击后会发送本页稿件，可能产生 API 费用；不会读取规则库或自动修改原稿。</p>
-            <div class="editor-actions"><button class="primary" id="direct-send" type="submit">发送给 AI 审稿 →</button><button type="button" class="text-button" data-page="settings">设置 AI 接口</button></div>
-          </form><input id="direct-file" type="file" accept=".txt,.md,.docx,.pdf" hidden>
-        </section>
-        <section class="panel direct-results" aria-labelledby="direct-result-title"><div class="panel-heading"><div><span class="step">02</span><h2 id="direct-result-title">审稿意见</h2></div><button type="button" id="direct-copy" disabled>复制意见</button></div>
-          <p id="direct-status" class="hint" role="status">等待发送稿件。</p><div id="direct-error" class="notice hidden" role="alert"></div><div id="direct-warning" class="notice hidden"></div><p id="direct-meta" class="meta hidden"></p><div id="direct-response" class="direct-response" aria-label="AI审稿结果">AI 将逐条给出原句、建议改法和理由，供你核对。</div>
-          <p class="hint direct-result-note">审稿意见仅在当前页面保留，退出前请复制保存。AI 判断仍需人工复核。</p>
-        </section>
-      </div>
     </section>
     <section id="page-library" class="page hidden"><div class="eyebrow">REFERENCE LIBRARY</div><div class="page-heading"><div><h1>资料库</h1></div><div class="actions"><button class="primary" id="source-webpage">保存网页到资料库</button><button id="source-file">导入文件</button><button class="primary" id="source-new">＋ 添加资料</button></div></div><div class="notice member-readonly-banner hidden">当前为<strong>部员模式</strong>（仅支持查阅资料与下载模板）。如需增删资料或发起全文整理，请点击右上角「切换身份 / 退出登录」使用管理员口令进入。</div><section id="college-templates-section" class="templates-shelf"><div class="templates-shelf-head"><div><span class="pill approved">本院长期规范与模板</span><h2>学院常用规范与 Word 原件</h2></div><span class="meta" id="templates-shelf-meta">内置规范 · 随时可看可下载</span></div><div id="college-templates" class="template-grid"></div></section><div class="filterbar"><input id="library-search" placeholder="搜索标题、发布单位或正文" aria-label="搜索资料"><select id="library-filter" aria-label="资料状态"><option value="all">全部资料</option><option value="approved">已收录</option><option value="pending">待确认</option><option value="disabled">已停用</option></select></div><div class="notice archive-intro"><strong>先保存原文，再整理整篇规则</strong><p id="archive-intro-text">网页和文件保存在本机，断网也能查看。选择一份资料，点击“AI 整理全文规则”；逐段保存进度，审核后才生效。</p></div><div id="library-list" class="card-grid"></div></section>
     <section id="page-rules" class="page hidden"><div class="eyebrow">RULE LIBRARY</div><div class="page-heading"><div><h1 id="rule-library-title">离线规则库</h1></div><button class="primary" id="rule-new">＋ 添加规则</button></div><div class="notice member-readonly-banner hidden">当前为<strong>部员模式</strong>（仅支持查阅规则）。如需新增、修改或启停规则，请点击右上角「切换身份 / 退出登录」使用管理员口令进入。</div><div class="filterbar"><input id="rule-search" placeholder="搜索规则文字、分类或依据" aria-label="搜索规则"><select id="rule-filter" aria-label="规则类型"><option value="all">全部规则</option><option value="pending">待审候选</option><option value="custom">自定义规则</option><option value="builtin">内置规则</option></select></div><p class="hint" id="rule-library-hint">待审规则不会生效，关联资料停用后，对应规则也会暂停生效。</p><div id="rule-list" class="rule-list"></div></section>

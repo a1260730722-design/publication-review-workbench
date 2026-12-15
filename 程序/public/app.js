@@ -3,9 +3,9 @@ const $ = id => document.getElementById(id), esc = ReviewEngine.escapeHTML;
 let selectedCandidates = new Set(), workbenchFocus = '', documentFocus = '';
 const ruleViews = { rules: { q: '', filter: 'all' }, 'context-rules': { q: '', filter: 'all' } };
 const isRulesPage = value => value === 'rules' || value === 'context-rules';
-let model, page = 'review', resultTab = 'findings', fileMode = 'source', searchTimer;
+let model, page = 'direct-review', resultTab = 'findings', fileMode = 'source', searchTimer;
 const work = { findings: [], decisions: {}, references: [], checked: false, aiNote: '', recordId: null };
-const labels = { review: '稿件审校', 'direct-review': 'AI全文审稿', library: '资料库', rules: '离线规则库', 'context-rules': '语境规则库', workbench: '规则工作台', history: '审校记录', settings: '设置与更新', help: '使用教程' };
+const labels = { 'direct-review': '懒人一键审稿', review: '稿件审校', library: '资料库', rules: '离线规则库', 'context-rules': '语境规则库', workbench: '规则工作台', history: '审校记录', settings: '设置与更新', help: '使用教程' };
 let workbench = { jobs: [], candidates: [], sites: [], busyJobId: null }, maintenance = { logs: [], actor: '' }, workbenchTab = 'collect', workbenchTimer, workbenchSeq = 0;
 const jobLabels = { queued: '等待开始', running: '正在搜集', complete: '搜集完成', completed: '搜集完成', done: '搜集完成', cancelled: '已取消', failed: '搜集未完成', interrupted: '已中断', paused: '已暂停，可继续' };
 const candidateLabels = { pending: '待人工审核', approved: '已批准入库', rejected: '已驳回', refined: '已提炼，保留原记录' };
@@ -139,7 +139,7 @@ function renderCollegeTemplates() {
   if (!wrap || !sec) return;
   const list = model?.templates || [];
   sec.classList.toggle('hidden', !list.length);
-  wrap.innerHTML = list.map(t => `<article class="panel template-card"><div class="card-top"><span class="pill approved">${esc(t.badge)}</span><span class="meta">${esc(t.department)} · ${esc(t.updated)}</span></div><h3>${esc(t.title)}</h3><p class="template-summary">${esc(t.summary)}</p><ul class="template-highlights">${(t.highlights || []).map(h => `<li>${esc(h)}</li>`).join('')}</ul><div class="card-actions"><button type="button" class="primary" data-action="view-template" data-id="${esc(t.id)}">查看规范与模板</button><a class="template-download" href="${esc(t.downloadUrl)}" download>下载 Word 原件 ↓</a>${t.reviewMode ? `<button type="button" class="text-button" data-action="use-template-review" data-mode="${esc(t.reviewMode)}">按此规范 AI 审稿 →</button>` : ''}</div></article>`).join('');
+  wrap.innerHTML = list.map(t => `<article class="panel template-card"><div class="card-top"><span class="pill approved">${esc(t.badge)}</span><span class="meta">${esc(t.department)} · ${esc(t.updated)}</span></div><h3>${esc(t.title)}</h3><p class="template-summary">${esc(t.summary)}</p><ul class="template-highlights">${(t.highlights || []).map(h => `<li>${esc(h)}</li>`).join('')}</ul><div class="card-actions"><button type="button" class="primary" data-action="view-template" data-id="${esc(t.id)}">查看规范与模板</button><a class="template-download" href="${esc(t.downloadUrl)}" download>下载 Word 原件 ↓</a>${t.reviewMode ? `<button type="button" class="text-button" data-action="use-template-review" data-mode="${esc(t.reviewMode)}">按此规范一键审稿 →</button>` : ''}</div></article>`).join('');
 }
 async function viewTemplate(id) {
   const t = await api('/api/template?id=' + encodeURIComponent(id));
@@ -155,7 +155,7 @@ async function viewTemplate(id) {
     $('modal').close();
     if (typeof window.setDirectReviewMode === 'function') window.setDirectReviewMode(t.reviewMode);
     navigate('direct-review');
-    toast(`已切换到「AI全文审稿 · ${t.reviewMode === 'college-doc' ? '本院公文规范' : '本院新闻稿规范'}」`);
+    toast(`已切换到「懒人一键审稿 · ${t.reviewMode === 'college-doc' ? '公文全套' : '新闻稿全套'}」`);
   };
 }
 let librarySearchSeq = 0;
@@ -412,7 +412,7 @@ const actions = {
     const mode = el.dataset.mode || 'general';
     if (typeof window.setDirectReviewMode === 'function') window.setDirectReviewMode(mode);
     navigate('direct-review');
-    toast(`已切换到「AI全文审稿 · ${mode === 'college-doc' ? '本院公文规范' : '本院新闻稿规范'}」`);
+    toast(`已切换到「懒人一键审稿 · ${mode === 'college-doc' ? '公文全套' : '新闻稿全套'}」`);
   },
   'delete-document': async el => confirmAction('删除资料', '删除资料后，关联自定义规则将退回待审，原有审校记录会保留。', async () => { await api('/api/document/delete', { id: el.dataset.id }); await refresh(true); toast('资料已删除'); }),
   'edit-rule': async el => editRule(model.rules.find(r => r.id === el.dataset.id)),
@@ -433,10 +433,10 @@ $('scan').onclick = () => busy($('scan'), async () => { const draft = fullText()
 $('prepare-ai').onclick = () => prepareAI().catch(e => toast(e.message));
 if ($('send-to-direct')) $('send-to-direct').onclick = () => {
   const content = fullText().trim();
-  if (!content) { toast('请先放入稿件，再发送到 AI 全文审稿'); $('draft').focus(); return; }
+  if (!content) { toast('请先放入稿件，再发送到懒人一键审稿'); $('draft').focus(); return; }
   if (typeof window.loadDraftIntoDirectReview === 'function') window.loadDraftIntoDirectReview(content);
   navigate('direct-review');
-  toast('已带入当前稿件，选择审稿标准后即可发送');
+  toast('已带入当前稿件，在上方勾选节点后点击开始即可');
 };
 $('source-webpage').onclick = openWebpageImport;
 $('candidate-batch-approve').onclick=()=>batchCandidates('approved');$('candidate-batch-reject').onclick=()=>batchCandidates('rejected');

@@ -141,7 +141,7 @@ function createApp(options = {}) {
 
   const state = (session) => ({
     appId: APP_ID,
-    version: '2.6.0',
+    version: '2.7.0',
     title: '应用经济学院团委宣传部审校工作台',
     cloudMode,
     role: session.role,
@@ -172,7 +172,8 @@ function createApp(options = {}) {
     'POST /api/ai/test': async () => ai.test(),
     'POST /api/ai/web-test': async () => ai.webTest(),
     'POST /api/ai/review': async b => ai.review(b.text),
-    'POST /api/ai/direct-review': async b => ai.directReview(b.text, b.mode, b.prompt),
+    'POST /api/ai/context-rules-review': async b => ai.contextRulesReview(b.text),
+    'POST /api/ai/direct-review': async b => ai.directReview(b.text, b.mode, b.prompt, b.skipTerms),
     'POST /api/ai/direct-review/prompt': async b => {
       const mode = getDirectReviewMode(b.mode);
       const saved = { ...(store.get('settings', 'directReviewPrompts') || {}) };
