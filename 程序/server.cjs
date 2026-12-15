@@ -221,6 +221,8 @@ function createApp(options = {}) {
     '/app.js': ['public/app.js', 'text/javascript'],
     '/direct-review.js': ['public/direct-review.js', 'text/javascript'],
     '/direct-review.css': ['public/direct-review.css', 'text/css'],
+    '/theme-vscode.css': ['public/theme-vscode.css', 'text/css'],
+    '/theme-vscode.js': ['public/theme-vscode.js', 'text/javascript'],
     '/view-state.js': ['public/view-state.js', 'text/javascript'],
     '/style.css': ['public/style.css', 'text/css'],
     '/readability.css': ['public/readability.css', 'text/css'],

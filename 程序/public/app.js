@@ -5,18 +5,19 @@ const ruleViews = { rules: { q: '', filter: 'all' }, 'context-rules': { q: '', f
 const isRulesPage = value => value === 'rules' || value === 'context-rules';
 let model, page = 'direct-review', resultTab = 'findings', fileMode = 'source', searchTimer;
 function initTheme() {
+  const allowed = ['light', 'dark', 'vscode'];
   const saved = (() => { try { return localStorage.getItem('review_theme') || ''; } catch { return ''; } })();
   const apply = mode => {
-    const dark = mode === 'dark';
-    document.documentElement.dataset.theme = dark ? 'dark' : 'light';
+    const theme = allowed.includes(mode) ? mode : 'light';
+    document.documentElement.dataset.theme = theme;
     document.querySelectorAll('[data-set-theme]').forEach(btn => {
-      const on = btn.dataset.setTheme === (dark ? 'dark' : 'light');
+      const on = btn.dataset.setTheme === theme;
       btn.classList.toggle('active', on);
       btn.setAttribute('aria-pressed', String(on));
     });
-    try { localStorage.setItem('review_theme', dark ? 'dark' : 'light'); } catch {}
+    try { localStorage.setItem('review_theme', theme); } catch {}
   };
-  apply(saved === 'dark' ? 'dark' : 'light');
+  apply(saved);
   const sw = $('theme-switch');
   if (sw) sw.addEventListener('click', e => {
     const btn = e.target.closest('[data-set-theme]');
