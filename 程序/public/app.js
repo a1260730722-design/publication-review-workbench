@@ -4,6 +4,22 @@ let selectedCandidates = new Set(), workbenchFocus = '', documentFocus = '';
 const ruleViews = { rules: { q: '', filter: 'all' }, 'context-rules': { q: '', filter: 'all' } };
 const isRulesPage = value => value === 'rules' || value === 'context-rules';
 let model, page = 'direct-review', resultTab = 'findings', fileMode = 'source', searchTimer;
+function initTheme() {
+  const saved = (() => { try { return localStorage.getItem('review_theme') || ''; } catch { return ''; } })();
+  const dark = saved === 'dark';
+  document.documentElement.dataset.theme = dark ? 'dark' : 'light';
+  const btn = $('theme-toggle');
+  if (btn) {
+    btn.textContent = dark ? '☀ 明亮' : '☾ 暗夜';
+    btn.onclick = () => {
+      const next = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
+      document.documentElement.dataset.theme = next;
+      btn.textContent = next === 'dark' ? '☀ 明亮' : '☾ 暗夜';
+      try { localStorage.setItem('review_theme', next); } catch {}
+    };
+  }
+}
+initTheme();
 const work = { findings: [], decisions: {}, references: [], checked: false, aiNote: '', recordId: null };
 const labels = { 'direct-review': '懒人一键审稿', review: '稿件审校', library: '资料库', rules: '离线规则库', 'context-rules': '语境规则库', workbench: '规则工作台', history: '审校记录', settings: '设置与更新', help: '使用教程' };
 let workbench = { jobs: [], candidates: [], sites: [], busyJobId: null }, maintenance = { logs: [], actor: '' }, workbenchTab = 'collect', workbenchTimer, workbenchSeq = 0;

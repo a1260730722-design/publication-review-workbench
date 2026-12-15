@@ -34,6 +34,7 @@
   let promptMode = 'college-news';
   let lastDraft = '';
   let running = false, stopRequested = false, importing = false, savingPrompt = false;
+  let runningNodeId = '', runningStartedAt = 0, runClockTimer = null;
   const editedPrompts = {};
 
   function modeInfo(id) {
@@ -201,6 +202,23 @@
     return `<div class="wf-offline-list">${findings.map((f, i) => `<div class="wf-offline-item"><div class="wf-offline-top"><span>#${i + 1} · ${esc(f.category || '离线规则')} · 第 ${Number(f.line || 1)} 行</span><span>${esc(f.id || '')}</span></div><div class="wf-offline-words"><del>${esc(f.original)}</del>${f.replacement !== null ? `<span>→</span><ins>${esc(f.replacement)}</ins>` : '<span class="pill pending">请人工核实</span>'}</div><p class="wf-offline-reason">${esc(f.reason || '请结合语境核对规范表述。')}</p></div>`).join('')}</div>`;
   }
 
+  function formatRichAIReport(raw) {
+    const lines = String(raw || '').split('\n');
+    return lines.map(line => {
+      const trimmed = line.trim();
+      if (!trimmed) return '<div class="ai-gap"></div>';
+      const safe = esc(line)
+        .replace(/\*\*([^*\n]+?)\*\*/g, '<strong>$1</strong>')
+        .replace(/→/g, '<span class="ai-arrow">→</span>')
+        .replace(/待人工核实/g, '<span class="ai-verify-tag">待人工核实</span>');
+      if (/^【.*(要紧|严重|必须先改|一级|高优)/.test(trimmed)) return `<div class="ai-tier tier-high">${safe}</div>`;
+      if (/^【.*(重要|建议调整|二级|中优)/.test(trimmed)) return `<div class="ai-tier tier-mid">${safe}</div>`;
+      if (/^【.*(次要|润色|优化|三级|低优)/.test(trimmed)) return `<div class="ai-tier tier-low">${safe}</div>`;
+      if (/^【[^】]{2,30}】/.test(trimmed)) return `<div class="ai-tier tier-note">${safe}</div>`;
+      return `<div class="ai-line">${safe}</div>`;
+    }).join('');
+  }
+
   function renderNodeReportBlock(n, r) {
     const meta = [];
     if (r.model) meta.push(r.model);
@@ -210,7 +228,8 @@
     const metaHTML = meta.length ? `<span class="meta">${esc(meta.join(' · '))}</span>` : '';
 
     if (r.status === 'running') {
-      return `<section class="wf-report-block"><div class="wf-report-head"><h3><span class="wf-num">${n.num}</span>${esc(n.name)}</h3><span class="pill semantic">运行中…</span></div><div class="wf-report-body">正在独立执行「${esc(n.name)}」，请稍候…</div></section>`;
+      const elapsed = runningStartedAt ? ((Date.now() - runningStartedAt) / 1000).toFixed(1) : '0.0';
+      return `<section class="wf-report-block is-running"><div class="wf-report-head"><h3><span class="wf-num">${n.num}</span>${esc(n.name)}</h3><span class="wf-live-timer">● 实时审校中 · <b data-live-clock>${elapsed}s</b></span></div><div class="wf-scan-skeleton" aria-label="正在审校"><div class="wf-skel-line w85"></div><div class="wf-skel-line w95"></div><div class="wf-skel-line w70"></div><div class="wf-skel-line w80"></div></div></section>`;
     }
     if (r.status === 'error') {
       return `<section class="wf-report-block"><div class="wf-report-head"><h3><span class="wf-num">${n.num}</span>${esc(n.name)}</h3><span class="pill pending">未完成</span></div><div class="wf-report-body" style="color:#b91c1c">${esc(r.error || '执行失败')}</div></section>`;
@@ -221,7 +240,7 @@
     if (r.status === 'done') {
       const contentHTML = n.id === 'offline'
         ? renderOfflineHTML(r.findings)
-        : `<div class="wf-report-body">${esc(r.reply || '')}</div>`;
+        : `<div class="wf-report-body wf-rich-report">${formatRichAIReport(r.reply || '')}</div>`;
       const truncWarn = r.truncated ? '<div class="notice" style="margin-top:12px">提示：本节点回复已达输出上限，可在「设置与更新」调高单次输出上限后重试。</div>' : '';
       return `<section class="wf-report-block"><div class="wf-report-head"><h3><span class="wf-num">${n.num}</span>${esc(n.name)}</h3>${metaHTML}</div>${contentHTML}${truncWarn}</section>`;
     }
@@ -239,20 +258,6 @@
       aiEl.textContent = model.ai?.hasKey ? (model.ai.model || 'DeepSeek 就绪') : '待配置密钥';
       aiEl.classList.toggle('ready', !!model.ai?.hasKey);
     }
-  }
-
-  function renderEmptyReadyState() {
-    const activeNodes = NODES.filter(n => enabled.has(n.id));
-    const chips = activeNodes.length
-      ? activeNodes.map(n => `<span class="wf-ready-chip"><b>${n.num}</b>${esc(n.name)}</span>`).join('')
-      : '<span class="wf-ready-chip muted">尚未启用节点</span>';
-    return `<div class="wf-ready-empty">
-      <div class="wf-ready-orb" aria-hidden="true">✦</div>
-      <h3>工作流已就绪 · 待命审校</h3>
-      <p>已编排 <strong>${activeNodes.length}</strong> 个独立节点，点击左侧「开始一键审稿」后将按序产出完整报告，不压缩字数、不丢失细节。</p>
-      <div class="wf-ready-chips">${chips}</div>
-      <div class="wf-ready-foot"><span>① 离线秒出硬错对比</span><span>② AI 全量语义核查</span><span>③ 模板规范分级报告</span></div>
-    </div>`;
   }
 
   function renderResults() {
@@ -284,7 +289,7 @@
 
     if (!hasAnyRun) {
       box.classList.remove('has-result');
-      box.innerHTML = renderEmptyReadyState();
+      box.textContent = '各节点独立输出完整意见，不压缩字数；点击上方节点即可切换查看。';
     } else if (activeTab === 'all') {
       const html = visibleNodes.map(n => nodeRuns[n.id] ? renderNodeReportBlock(n, nodeRuns[n.id]) : '').filter(Boolean).join('');
       box.classList.toggle('has-result', !!html);
@@ -297,7 +302,7 @@
         box.innerHTML = renderNodeReportBlock(targetNode, r);
       } else {
         box.classList.remove('has-result');
-        box.innerHTML = `<div class="wf-ready-empty compact"><div class="wf-ready-orb" aria-hidden="true">${targetNode ? targetNode.num : '✦'}</div><h3>${esc(targetNode ? targetNode.name : '节点待命')}</h3><p>该节点尚未运行，点击左侧「开始一键审稿」即可执行并在此查看完整报告。</p></div>`;
+        box.textContent = `「${targetNode ? targetNode.name : ''}」尚未运行，点击左侧开始审稿即可查看。`;
       }
     }
 
@@ -469,8 +474,14 @@
     });
   }
 
-  // Main Workflow Execution
+  // Main Workflow Execution + Ctrl+Enter shortcut
   draft.addEventListener('input', () => { error(); render(); });
+  draft.addEventListener('keydown', e => {
+    if ((e.ctrlKey || e.metaKey) && e.key === 'Enter' && !running && !importing && !savingPrompt) {
+      e.preventDefault();
+      form.requestSubmit();
+    }
+  });
   form.addEventListener('submit', async e => {
     e.preventDefault();
     if (running || importing || savingPrompt) return;
@@ -500,6 +511,12 @@
     let offlineTerms = [];
     let completed = 0;
     let failed = 0;
+    clearInterval(runClockTimer);
+    runClockTimer = setInterval(() => {
+      if (!runningStartedAt) return;
+      const sec = ((Date.now() - runningStartedAt) / 1000).toFixed(1) + 's';
+      document.querySelectorAll('[data-live-clock]').forEach(el => { el.textContent = sec; });
+    }, 100);
 
     try {
       for (let i = 0; i < queue.length; i++) {
@@ -508,10 +525,13 @@
           nodeRuns[n.id] = { status: 'stopped' };
           continue;
         }
+        runningNodeId = n.id;
+        runningStartedAt = Date.now();
         nodeRuns[n.id] = { status: 'running' };
+        if (i === 0 || activeTab === queue[i - 1]?.id) activeTab = n.id;
         $('direct-status').textContent = `正在运行节点 [${i + 1}/${queue.length}] ${n.num} ${n.name}…`;
         render();
-        const t0 = Date.now();
+        const t0 = runningStartedAt;
         try {
           if (n.id === 'offline') {
             const data = await api('/api/scan', { text });
@@ -542,6 +562,9 @@
         $('direct-status').textContent = `全部 ${completed} 个审校节点已完成！点击上方任意节点查看完整独立报告，或一键复制全部意见。`;
       }
     } finally {
+      clearInterval(runClockTimer);
+      runningNodeId = '';
+      runningStartedAt = 0;
       running = false;
       stopRequested = false;
       render();
@@ -562,11 +585,18 @@
     finally { importing = false; render(); }
   });
 
+  function flashCopied(btn, originalLabel) {
+    if (!btn) return;
+    btn.textContent = '✓ 已复制';
+    btn.classList.add('copied-ok');
+    clearTimeout(btn._copyTimer);
+    btn._copyTimer = setTimeout(() => { btn.textContent = originalLabel; btn.classList.remove('copied-ok'); }, 1800);
+  }
   if (copyCurrentBtn) {
     copyCurrentBtn.addEventListener('click', async () => {
       const text = activeTab === 'all' ? buildCombinedPlain() : plainTextForNode(NODES.find(n => n.id === activeTab) || {});
       if (!text) return;
-      try { await navigator.clipboard.writeText(text); toast('当前节点意见已复制'); }
+      try { await navigator.clipboard.writeText(text); flashCopied(copyCurrentBtn, '复制本页'); toast('当前节点意见已复制'); }
       catch { error('浏览器未允许自动复制，请手动选中文字复制。'); }
     });
   }
@@ -574,7 +604,7 @@
     copyAllBtn.addEventListener('click', async () => {
       const text = buildCombinedPlain();
       if (!text) return;
-      try { await navigator.clipboard.writeText(text); toast('全部节点汇总意见已复制'); }
+      try { await navigator.clipboard.writeText(text); flashCopied(copyAllBtn, '复制全部意见'); toast('全部节点汇总意见已复制'); }
       catch { error('浏览器未允许自动复制，请手动选中文字复制。'); }
     });
   }

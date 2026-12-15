@@ -18,7 +18,7 @@
   </nav>
 </aside>
 <main>
-  <header class="topbar"><span id="breadcrumb">工作台 / 懒人一键审稿</span><div><span class="local-badge" id="env-badge"><i></i>正在连接工作台…</span><button class="text-button hidden" id="cloud-logout">切换身份 / 退出登录</button><button class="text-button hidden" id="quit">退出软件</button></div></header>
+  <header class="topbar"><span id="breadcrumb">工作台 / 懒人一键审稿</span><div><span class="local-badge" id="env-badge"><i></i>正在连接工作台…</span><button type="button" class="theme-toggle" id="theme-toggle" title="切换明亮 / 暗夜科技主题" aria-label="切换主题">☾ 暗夜</button><button class="text-button hidden" id="cloud-logout">切换身份 / 退出登录</button><button class="text-button hidden" id="quit">退出软件</button></div></header>
   <div class="content">
     <section id="page-direct-review" class="page" aria-labelledby="direct-title">
       <div class="wf-hero-row">
@@ -67,6 +67,7 @@
             <div class="editor-actions">
               <button class="primary wf-run-btn" id="direct-send" type="submit">▶ 开始一键审稿</button>
               <button type="button" class="hidden" id="direct-stop">■ 停止后续节点</button>
+              <span class="kbd-hint" title="在稿件框内按 Ctrl + Enter 快速运行"><kbd>Ctrl</kbd> + <kbd>↵</kbd></span>
               <button type="button" class="text-button" data-page="settings">设置 AI 接口</button>
             </div>
           </form><input id="direct-file" type="file" accept=".txt,.md,.docx,.pdf" hidden>
