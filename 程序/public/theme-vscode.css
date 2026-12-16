@@ -34,7 +34,7 @@ html[data-theme='vscode'] {
   --vsc-text: #d4d4d4;
   --vsc-text-dim: #cccccc;
   --vsc-muted: #858585;
-  --vsc-muted-dim: #6f6f6f;
+  --vsc-muted-dim: #7f7f7f;
   --vsc-hover: #2a2d2e;
   --vsc-active: #37373d;
   --vsc-ui: "Segoe UI", "Microsoft YaHei UI", "Microsoft YaHei", "PingFang SC", system-ui, -apple-system, sans-serif;
@@ -1592,3 +1592,635 @@ html[data-theme='vscode'] .wf-ready-chip {
 html[data-theme='vscode'] .wf-ready-chip b { color: var(--vsc-ice); }
 html[data-theme='vscode'] .wf-ready-chip.muted { color: var(--vsc-muted); }
 html[data-theme='vscode'] .wf-ready-foot { border-top-color: var(--vsc-line); color: var(--vsc-muted); }
+
+/* ================================================================
+   10 · V2.8 FINAL MAINLINE COVERAGE · DIRECT REVIEW REFINEMENTS
+   主分支 6 轮精雕后新增组件在 VS Code 模式下的收口
+   ================================================================ */
+html[data-theme='vscode'] .wf-tele-item span::before {
+  background: var(--vsc-blue);
+  box-shadow: none;
+  width: 5px;
+  height: 5px;
+}
+html[data-theme='vscode'] .wf-tele-item:nth-child(2) span::before { background: var(--vsc-teal); }
+html[data-theme='vscode'] .wf-tele-item:nth-child(3) span::before { background: var(--vsc-green); }
+html[data-theme='vscode'] .wf-tele-item.is-warn span::before { background: var(--vsc-yellow); }
+html[data-theme='vscode'] #wf-stat-offline { color: var(--vsc-blue-focus); }
+html[data-theme='vscode'] #wf-stat-context { color: var(--vsc-teal); }
+html[data-theme='vscode'] #wf-stat-ai.ready { color: var(--vsc-teal); }
+html[data-theme='vscode'] #wf-stat-ai:not(.ready) { color: var(--vsc-yellow); }
+html[data-theme='vscode'] .wf-canvas-title strong { font-size: 12.5px; }
+html[data-theme='vscode'] .wf-dot { animation: none; }
+html[data-theme='vscode'] .wf-canvas::after { content: none; }
+html[data-theme='vscode'] .wf-pill { box-shadow: none; }
+html[data-theme='vscode'] .wf-tag,
+html[data-theme='vscode'] .wf-preset-btn {
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+html[data-theme='vscode'] .wf-node::after {
+  color: rgba(156, 220, 254, 0.055);
+  font-family: var(--vsc-mono);
+  font-size: 26px;
+  font-weight: 500;
+  letter-spacing: -1px;
+}
+html[data-theme='vscode'] .wf-node:hover::after,
+html[data-theme='vscode'] .wf-node.selected::after { color: rgba(0, 122, 204, 0.16); }
+html[data-theme='vscode'] .wf-state {
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+html[data-theme='vscode'] .status-running .wf-state,
+html[data-theme='vscode'] .status-done .wf-state,
+html[data-theme='vscode'] .status-error .wf-state,
+html[data-theme='vscode'] .wf-node.disabled .wf-state {
+  background: transparent;
+  border: 0;
+  box-shadow: none;
+}
+html[data-theme='vscode'] .wf-rtab:hover:not(:disabled) { transform: none; }
+html[data-theme='vscode'] #direct-meta {
+  display: inline-block;
+  padding: 2px 8px;
+  border: 1px solid var(--vsc-line);
+  border-radius: 2px;
+  background: var(--vsc-float-2);
+  color: var(--vsc-muted);
+  font-family: var(--vsc-mono);
+  font-size: 10.5px;
+}
+html[data-theme='vscode'] .wf-report-block.is-running::before {
+  height: 1px;
+  background: var(--vsc-blue);
+  animation: none;
+}
+html[data-theme='vscode'] .wf-live-timer { animation: none; box-shadow: none; }
+html[data-theme='vscode'] .wf-empty-ok { box-shadow: none; }
+html[data-theme='vscode'] .wf-scan-skeleton::before,
+html[data-theme='vscode'] .wf-scan-skeleton::after {
+  background-image: linear-gradient(90deg, #2b2b2b 25%, #3a3a3a 50%, #2b2b2b 75%);
+  background-size: 220% 100%;
+  border-radius: 1px;
+}
+html[data-theme='vscode'] .wf-rich-report .ai-tier { box-shadow: none; }
+html[data-theme='vscode'] .wf-rich-report .ai-line strong { color: #e8e8e8; }
+html[data-theme='vscode'] .wf-run-btn {
+  border-radius: 2px;
+  box-shadow: none;
+}
+html[data-theme='vscode'] .wf-run-btn:hover:not(:disabled) { box-shadow: none; }
+html[data-theme='vscode'] form[aria-busy="true"] .wf-run-btn { animation: none; box-shadow: none; }
+html[data-theme='vscode'] .wf-node:focus-visible,
+html[data-theme='vscode'] .wf-switch input:focus-visible + .wf-slider {
+  outline: 1px solid var(--vsc-blue);
+  outline-offset: 1px;
+}
+html[data-theme='vscode'] #direct-response:not(.has-result) {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='132' height='132' viewBox='0 0 132 132' fill='none'%3E%3Crect x='30' y='16' width='72' height='92' rx='13' stroke='%233c3c3c' stroke-width='2.4' stroke-dasharray='7 7'/%3E%3Cpath d='M45 40h28M45 54h42M45 68h22' stroke='%232b2b2b' stroke-width='2.4' stroke-linecap='round'/%3E%3Ccircle cx='92' cy='94' r='18' fill='%231e1e1e' stroke='%23007acc' stroke-width='2.4'/%3E%3Cpath d='M92 85v18M83 94h18' stroke='%233794ff' stroke-width='2.6' stroke-linecap='round'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: center 58%;
+  background-size: 116px 116px;
+}
+html[data-theme='vscode'] #toast::before {
+  background: var(--vsc-blue);
+  box-shadow: none;
+}
+html[data-theme='vscode'] :where(button):disabled { filter: none; cursor: default; }
+html[data-theme='vscode'] #scan:disabled { opacity: 0.4; filter: none; cursor: default; }
+
+/* 指标条 / 搜索与下拉控件 */
+html[data-theme='vscode'] .stat::before { display: none; }
+html[data-theme='vscode'] .stat strong.stat-text {
+  font-family: var(--vsc-ui);
+  font-size: 14px;
+  font-weight: 500;
+  letter-spacing: 0;
+}
+html[data-theme='vscode'] .stat strong.stat-warn { color: var(--vsc-yellow); }
+html[data-theme='vscode'] .stat strong.stat-ok { color: var(--vsc-teal); }
+html[data-theme='vscode'] #overview:has(.stat-warn) .stat:nth-child(3) { border-top-color: var(--vsc-yellow); }
+html[data-theme='vscode'] .filterbar {
+  padding: 6px 8px;
+  background: var(--vsc-sidebar);
+  border: 1px solid var(--vsc-line);
+  border-radius: 3px;
+  box-shadow: none;
+}
+html[data-theme='vscode'] .filterbar input:not([type="checkbox"]),
+html[data-theme='vscode'] #library-search,
+html[data-theme='vscode'] #rule-search {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23858585' stroke-width='2' stroke-linecap='round'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='m20 20-3.5-3.5'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: 12px center;
+  background-size: 14px 14px;
+  padding-left: 34px;
+}
+html[data-theme='vscode'] select:not([multiple]) {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%23858585' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 10px center;
+  background-size: 10px 10px;
+  padding-right: 28px;
+}
+
+/* ================================================================
+   11 · MANUAL PROOFREADING DESK
+   ================================================================ */
+html[data-theme='vscode'] #draft-title {
+  height: 36px;
+  border-radius: 2px;
+  font-size: 13px;
+  font-weight: 400;
+  letter-spacing: 0;
+}
+html[data-theme='vscode'] #draft { border-radius: 2px; }
+html[data-theme='vscode'] .result-tabs {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding: 3px;
+  margin-bottom: 14px;
+  border: 1px solid var(--vsc-line);
+  border-radius: 3px;
+  background: var(--vsc-sidebar);
+  box-shadow: none;
+}
+html[data-theme='vscode'] .result-tabs button {
+  padding: 5px 10px;
+  border: 1px solid transparent;
+  border-radius: 2px;
+  background: transparent;
+  color: var(--vsc-muted);
+  font-size: 11.5px;
+  font-weight: 400;
+  transition: background 0.1s linear, color 0.1s linear;
+}
+html[data-theme='vscode'] .result-tabs button:hover {
+  background: var(--vsc-active);
+  border-color: transparent;
+  color: var(--vsc-text);
+  box-shadow: none;
+  transform: none;
+}
+html[data-theme='vscode'] .result-tabs button.active,
+html[data-theme='vscode'] .result-tabs button.active:hover {
+  border-bottom: 0;
+  background: var(--vsc-editor);
+  border-color: var(--vsc-line);
+  color: #ffffff;
+  box-shadow: inset 0 2px 0 var(--vsc-blue);
+}
+html[data-theme='vscode'] #result-count.pending {
+  background: rgba(220, 220, 170, 0.1);
+  border: 1px solid rgba(220, 220, 170, 0.3);
+  color: var(--vsc-yellow);
+}
+html[data-theme='vscode'] #result-count.approved {
+  background: rgba(78, 201, 176, 0.12);
+  border: 1px solid rgba(78, 201, 176, 0.32);
+  color: var(--vsc-teal);
+}
+html[data-theme='vscode'] #ai-note {
+  background: var(--vsc-sidebar);
+  border: 1px solid var(--vsc-line);
+  border-left: 2px solid var(--vsc-blue);
+  border-radius: 2px;
+  color: var(--vsc-ice);
+  box-shadow: none;
+}
+html[data-theme='vscode'] #ai-note::before {
+  background: var(--vsc-blue);
+  border-radius: 2px;
+  box-shadow: none;
+}
+html[data-theme='vscode'] .finding::before {
+  width: 2px;
+  top: 14px;
+  bottom: 14px;
+  border-radius: 0;
+  background: var(--vsc-yellow);
+}
+html[data-theme='vscode'] .finding.accepted::before { background: var(--vsc-teal); }
+html[data-theme='vscode'] .finding.ignored::before { background: #6f6f6f; }
+html[data-theme='vscode'] .finding.verified::before { background: var(--vsc-ice); }
+html[data-theme='vscode'] .finding:hover {
+  transform: none;
+  border-color: #484848;
+  box-shadow: none;
+}
+html[data-theme='vscode'] .finding-top span:last-child {
+  padding: 1px 7px;
+  border: 1px solid var(--vsc-line);
+  border-radius: 2px;
+  background: var(--vsc-float-2);
+  color: var(--vsc-ice);
+  font-family: var(--vsc-mono);
+  font-size: 9.5px;
+  font-weight: 400;
+}
+html[data-theme='vscode'] .finding.accepted .finding-top span:last-child {
+  background: rgba(78, 201, 176, 0.12);
+  border-color: rgba(78, 201, 176, 0.32);
+  color: var(--vsc-teal);
+}
+html[data-theme='vscode'] .finding.ignored .finding-top span:last-child {
+  background: var(--vsc-float-2);
+  border-color: var(--vsc-line);
+  color: var(--vsc-muted);
+}
+html[data-theme='vscode'] .finding.verified .finding-top span:last-child {
+  background: rgba(156, 220, 254, 0.1);
+  border-color: rgba(156, 220, 254, 0.3);
+  color: var(--vsc-ice);
+}
+html[data-theme='vscode'] .finding details summary,
+html[data-theme='vscode'] .reference details summary { color: var(--vsc-blue-focus); }
+html[data-theme='vscode'] .finding-actions { border-top: 1px dashed var(--vsc-line); }
+html[data-theme='vscode'] .finding-words del,
+html[data-theme='vscode'] .finding-words ins {
+  border: 1px solid transparent;
+  border-radius: 2px;
+}
+html[data-theme='vscode'] .finding-words del,
+html[data-theme='vscode'] .wf-offline-words del {
+  background: #3a1d1d;
+  border-color: rgba(244, 135, 113, 0.28);
+  color: var(--vsc-red);
+}
+html[data-theme='vscode'] .finding-words ins,
+html[data-theme='vscode'] .wf-offline-words ins {
+  background: #1d3a27;
+  border-color: rgba(78, 201, 176, 0.28);
+  color: var(--vsc-green);
+}
+html[data-theme='vscode'] .preview-text { box-shadow: none; }
+html[data-theme='vscode'] .preview-text::before {
+  height: 1px;
+  background: var(--vsc-blue);
+  opacity: 0.85;
+}
+html[data-theme='vscode'] button.text-button[data-action="copy-preview"] {
+  padding: 4px 10px;
+  border: 1px solid var(--vsc-line);
+  border-radius: 2px;
+  background: transparent;
+  color: var(--vsc-blue-focus);
+  box-shadow: none;
+}
+html[data-theme='vscode'] button.text-button[data-action="copy-preview"]:hover:not(:disabled) {
+  background: var(--vsc-active);
+  border-color: var(--vsc-blue);
+  color: #ffffff;
+}
+html[data-theme='vscode'] .result-actions { border-top-color: var(--vsc-line); }
+html[data-theme='vscode'] #result-body > .empty,
+html[data-theme='vscode'] #history-list > .empty { background: var(--vsc-editor); }
+html[data-theme='vscode'] .empty-symbol {
+  width: 52px;
+  height: 52px;
+  border-radius: 3px;
+  background: var(--vsc-sidebar);
+  border: 1px solid var(--vsc-line);
+  box-shadow: none;
+  color: var(--vsc-muted-dim);
+  font-size: 24px;
+}
+
+/* ================================================================
+   12 · LIBRARY, HISTORY & CARD SYSTEM
+   ================================================================ */
+html[data-theme='vscode'] .templates-shelf-head { border-bottom-color: var(--vsc-line); }
+html[data-theme='vscode'] .archive-intro {
+  background: var(--vsc-sidebar);
+  border-color: var(--vsc-line);
+  border-left: 1px solid var(--vsc-line);
+  box-shadow: none;
+}
+html[data-theme='vscode'] .archive-intro::before {
+  background: var(--vsc-blue);
+  border-radius: 3px;
+  box-shadow: none;
+}
+html[data-theme='vscode'] .archive-intro strong { color: var(--vsc-text); }
+html[data-theme='vscode'] .archive-intro p { color: var(--vsc-muted); }
+html[data-theme='vscode'] .template-card::before,
+html[data-theme='vscode'] .document-card::before,
+html[data-theme='vscode'] .history-card::before,
+html[data-theme='vscode'] .candidate-card::before,
+html[data-theme='vscode'] .maintenance-entry::before,
+html[data-theme='vscode'] #rule-list .rule-row::before { content: none; }
+html[data-theme='vscode'] .document-card .card-top .meta { color: var(--vsc-muted); }
+html[data-theme='vscode'] .document-card .card-actions { border-top-color: var(--vsc-line-soft); }
+html[data-theme='vscode'] #history-list:has(.history-card)::before {
+  background: linear-gradient(180deg, rgba(0, 122, 204, 0.6), rgba(78, 201, 176, 0.22), transparent);
+}
+html[data-theme='vscode'] .history-card > .meta:first-child {
+  border: 1px solid var(--vsc-line);
+  border-radius: 2px;
+  background: var(--vsc-float-2);
+  color: var(--vsc-muted);
+  font-size: 10px;
+}
+html[data-theme='vscode'] .history-card h2 { color: var(--vsc-text); }
+html[data-theme='vscode'] .history-card > h2 + .meta { color: var(--vsc-muted); }
+html[data-theme='vscode'] .history-card .card-actions [data-action="open-review"] {
+  padding: 4px 10px;
+  border: 1px solid var(--vsc-line);
+  border-radius: 2px;
+  background: var(--vsc-float-2);
+  color: var(--vsc-blue-focus);
+  font-weight: 400;
+}
+html[data-theme='vscode'] .history-card .card-actions [data-action="open-review"]:hover:not(:disabled) {
+  background: var(--vsc-active);
+  border-color: var(--vsc-blue);
+  color: #ffffff;
+}
+html[data-theme='vscode'] .history-card .card-actions [data-action="delete-review"] { color: #a3a3a3; }
+
+/* ================================================================
+   13 · RULE LIBRARIES & RULE WORKBENCH
+   ================================================================ */
+html[data-theme='vscode'] #rule-list .rule-row {
+  padding: 16px 20px;
+  border: 1px solid var(--vsc-line);
+  border-left: 2px solid var(--vsc-blue);
+  border-radius: 3px;
+  background: var(--vsc-editor);
+  box-shadow: none;
+}
+html[data-theme='vscode'] #rule-list .rule-row:hover {
+  transform: none;
+  border-color: var(--vsc-blue);
+  border-left-color: var(--vsc-blue);
+  box-shadow: none;
+}
+html[data-theme='vscode'] #page-rules .rule-row h2 { color: var(--vsc-text); font-weight: 600; }
+html[data-theme='vscode'] #page-rules .rule-row p { color: #a8a8a8; }
+html[data-theme='vscode'] #page-rules .rule-row details { color: var(--vsc-muted); }
+html[data-theme='vscode'] #rule-list .rule-row details summary { color: var(--vsc-blue-focus); }
+html[data-theme='vscode'] #rule-list .rule-meta { color: var(--vsc-muted); }
+html[data-theme='vscode'] #rule-list .rule-meta > span:first-child {
+  border: 1px solid var(--vsc-line);
+  border-radius: 2px;
+  background: var(--vsc-float-2);
+  color: var(--vsc-muted);
+  font-size: 9.5px;
+}
+html[data-theme='vscode'] #rule-list .rule-controls .check {
+  padding: 4px 9px;
+  border: 1px solid var(--vsc-line);
+  border-radius: 2px;
+  background: transparent;
+  color: var(--vsc-text-dim);
+  font-size: 11px;
+  font-weight: 400;
+}
+html[data-theme='vscode'] #rule-list .rule-controls .check:hover {
+  border-color: var(--vsc-blue);
+  background: var(--vsc-active);
+}
+html[data-theme='vscode'] #rule-list .rule-controls .check:has(input:disabled) {
+  background: transparent;
+  border-style: dashed;
+  opacity: 0.5;
+}
+html[data-theme='vscode'] #rule-list .word-side { box-shadow: none; border-radius: 3px; }
+html[data-theme='vscode'] .source-stack .candidate-source { border-top-color: var(--vsc-line); }
+html[data-theme='vscode'] .source-stack .candidate-source + .candidate-source { border-top-color: var(--vsc-line); }
+html[data-theme='vscode'] .source-heading > strong { color: var(--vsc-text); }
+html[data-theme='vscode'] .source-label { color: var(--vsc-muted); }
+html[data-theme='vscode'] .source-stack .meta { color: var(--vsc-muted); }
+html[data-theme='vscode'] .refined-record { color: var(--vsc-muted); }
+html[data-theme='vscode'] .refined-record > summary { color: var(--vsc-blue-focus); }
+html[data-theme='vscode'] .refined-record > p { color: #a8a8a8; }
+html[data-theme='vscode'] .candidate-actions { border-top-color: var(--vsc-line); }
+html[data-theme='vscode'] .part-record { border-bottom-color: var(--vsc-line); }
+html[data-theme='vscode'] .job-row { border-top-color: var(--vsc-line-soft); }
+html[data-theme='vscode'] .job-row strong { color: var(--vsc-text); }
+html[data-theme='vscode'] .job-steps { color: #a8a8a8; }
+html[data-theme='vscode'] .job-steps small { color: var(--vsc-muted); }
+html[data-theme='vscode'] .batch-toolbar { backdrop-filter: none; -webkit-backdrop-filter: none; }
+html[data-theme='vscode'] .batch-toolbar span { color: var(--vsc-muted); }
+html[data-theme='vscode'] .instruction-examples .text-button {
+  padding: 4px 10px;
+  border: 1px solid var(--vsc-line);
+  border-radius: 2px;
+  background: var(--vsc-float-2);
+  color: var(--vsc-text-dim);
+  font-size: 11px;
+  font-weight: 400;
+}
+html[data-theme='vscode'] .instruction-examples .text-button:hover:not(:disabled) {
+  background: var(--vsc-active);
+  border-color: var(--vsc-blue);
+  color: #ffffff;
+}
+html[data-theme='vscode'] .candidate-card .scope-box { box-shadow: none; }
+html[data-theme='vscode'] .candidate-card .candidate-actions { border-top-color: var(--vsc-line); }
+html[data-theme='vscode'] .candidate-card:hover {
+  transform: none;
+  border-color: var(--vsc-blue);
+  box-shadow: none;
+}
+html[data-theme='vscode'] .maintenance-entry {
+  background: var(--vsc-editor);
+  border-color: var(--vsc-line);
+  box-shadow: none;
+}
+html[data-theme='vscode'] .maintenance-entry:hover {
+  border-color: #484848;
+  box-shadow: none;
+}
+html[data-theme='vscode'] .maintenance-entry p { color: #a8a8a8; }
+html[data-theme='vscode'] .maintenance-entry details { color: var(--vsc-muted); }
+html[data-theme='vscode'] .maintenance-entry details summary { color: var(--vsc-blue-focus); }
+html[data-theme='vscode'] .maintenance-entry .meta { color: var(--vsc-muted); }
+html[data-theme='vscode'] .site-options .check { border-color: var(--vsc-line); background: var(--vsc-sidebar); }
+html[data-theme='vscode'] .site-options small { color: var(--vsc-muted); }
+
+/* ================================================================
+   14 · SETTINGS, DIALOGS & CLOUD ACCESS GATE
+   ================================================================ */
+html[data-theme='vscode'] .settings-panel::before,
+html[data-theme='vscode'] .collect-grid > .panel::before { content: none; }
+html[data-theme='vscode'] .settings-panel > p { color: #a8a8a8; }
+html[data-theme='vscode'] .settings-panel h3 {
+  border-top: 1px solid var(--vsc-line);
+  color: var(--vsc-text);
+  font-weight: 600;
+}
+html[data-theme='vscode'] .settings-panel h3::before { content: none; }
+html[data-theme='vscode'] .settings-panel .actions button { box-shadow: none; }
+html[data-theme='vscode'] dialog::before { content: none; }
+html[data-theme='vscode'] .modal-actions .close-modal {
+  background: #3a3d41;
+  border: 1px solid #3a3d41;
+  border-radius: 2px;
+  color: var(--vsc-text-dim);
+  box-shadow: none;
+}
+html[data-theme='vscode'] .modal-actions .close-modal:hover:not(:disabled) {
+  background: #45494e;
+  border-color: #45494e;
+  color: #ffffff;
+}
+html[data-theme='vscode'] #modal-body .notice {
+  background: var(--vsc-sidebar);
+  border-color: var(--vsc-line);
+  color: var(--vsc-text-dim);
+}
+html[data-theme='vscode'] #modal-body .notice strong { color: #e8e8e8; }
+html[data-theme='vscode'] #modal-body .notice .meta { color: var(--vsc-muted); }
+html[data-theme='vscode'] #cloud-login {
+  background:
+    radial-gradient(760px 440px at 50% 14%, rgba(0, 122, 204, 0.18), transparent 68%),
+    rgba(10, 10, 10, 0.92);
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
+}
+html[data-theme='vscode'] #cloud-login .cloud-login-card {
+  background: var(--vsc-float);
+  border: 1px solid var(--vsc-line);
+  border-radius: 5px;
+  box-shadow: 0 32px 96px rgba(0, 0, 0, 0.7);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+html[data-theme='vscode'] #cloud-login .cloud-login-card::before {
+  height: 1px;
+  background: var(--vsc-blue);
+}
+html[data-theme='vscode'] #cloud-login .cloud-login-card::after {
+  content: "⌘";
+  color: rgba(0, 122, 204, 0.08);
+  font-size: 64px;
+}
+html[data-theme='vscode'] #cloud-login .cloud-login-card h1 {
+  background: none;
+  -webkit-background-clip: border-box;
+  background-clip: border-box;
+  color: var(--vsc-text);
+  font-size: 24px;
+}
+html[data-theme='vscode'] #cloud-login .cloud-login-card .lead { color: var(--vsc-muted); }
+html[data-theme='vscode'] #cloud-login .cloud-login-card label { color: var(--vsc-text-dim); }
+html[data-theme='vscode'] #cloud-login .cloud-login-card input {
+  height: 40px;
+  border: 1px solid var(--vsc-line);
+  border-radius: 2px;
+  background: var(--vsc-editor);
+  color: var(--vsc-text);
+  font-size: 13px;
+  box-shadow: none;
+}
+html[data-theme='vscode'] #cloud-login .cloud-login-card input:focus {
+  border-color: var(--vsc-blue);
+  box-shadow: none;
+}
+html[data-theme='vscode'] #cloud-login .cloud-login-card .primary {
+  border-radius: 2px;
+  font-weight: 500;
+  box-shadow: none;
+}
+html[data-theme='vscode'] #cloud-login .cloud-login-card .hint { color: var(--vsc-muted); }
+html[data-theme='vscode'] #cloud-login .cloud-login-card .form-error { color: var(--vsc-red); }
+
+/* 自定义复选框：与 VS Code 原生控件一致 */
+html[data-theme='vscode'] .check input,
+html[data-theme='vscode'] .batch-toolbar input[type="checkbox"],
+html[data-theme='vscode'] .candidate-select input[type="checkbox"] {
+  appearance: none;
+  -webkit-appearance: none;
+  width: 14px;
+  height: 14px;
+  border: 1px solid #555555;
+  border-radius: 2px;
+  background-color: var(--vsc-editor);
+  background-image: none;
+  box-shadow: none;
+}
+html[data-theme='vscode'] .check input:hover,
+html[data-theme='vscode'] .batch-toolbar input[type="checkbox"]:hover,
+html[data-theme='vscode'] .candidate-select input[type="checkbox"]:hover { border-color: var(--vsc-blue); }
+html[data-theme='vscode'] .check input:checked,
+html[data-theme='vscode'] .batch-toolbar input[type="checkbox"]:checked,
+html[data-theme='vscode'] .candidate-select input[type="checkbox"]:checked {
+  background-color: var(--vsc-blue);
+  border-color: var(--vsc-blue-focus);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%23ffffff' stroke-width='3.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 6 9 17l-5-5'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: center;
+  background-size: 10px 10px;
+}
+html[data-theme='vscode'] .check input:disabled,
+html[data-theme='vscode'] .batch-toolbar input[type="checkbox"]:disabled,
+html[data-theme='vscode'] .candidate-select input[type="checkbox"]:disabled { opacity: 0.4; cursor: default; }
+
+/* 规则工作台：VS Code 面板标签栏 */
+html[data-theme='vscode'] .workbench-tabs {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding: 3px;
+  border: 1px solid var(--vsc-line);
+  border-radius: 3px;
+  background: var(--vsc-sidebar);
+  box-shadow: none;
+}
+html[data-theme='vscode'] .workbench-tabs button {
+  padding: 5px 12px;
+  border: 1px solid transparent;
+  border-radius: 2px;
+  background: transparent;
+  color: var(--vsc-muted);
+  font-size: 12px;
+  font-weight: 400;
+  box-shadow: none;
+  transition: background 0.1s linear, color 0.1s linear;
+}
+html[data-theme='vscode'] .workbench-tabs button:hover {
+  background: var(--vsc-active);
+  border-color: transparent;
+  color: var(--vsc-text);
+  box-shadow: none;
+}
+html[data-theme='vscode'] .workbench-tabs button.active,
+html[data-theme='vscode'] .workbench-tabs button.active:hover {
+  border: 1px solid var(--vsc-line);
+  border-bottom: 0;
+  background: var(--vsc-editor);
+  color: #ffffff;
+  box-shadow: inset 0 2px 0 var(--vsc-blue);
+}
+html[data-theme='vscode'] #candidate-count:not(:empty) {
+  background: var(--vsc-blue);
+  color: #ffffff;
+  border-radius: 9px;
+  font-family: var(--vsc-mono);
+}
+
+/* 压平主线遗留的浅色内投影 / 文字光晕，保持 IDE 扁平质感 */
+html[data-theme='vscode'] .templates-shelf,
+html[data-theme='vscode'] .reference,
+html[data-theme='vscode'] .candidate-card,
+html[data-theme='vscode'] .empty,
+html[data-theme='vscode'] .wf-result-tabs,
+html[data-theme='vscode'] .batch-toolbar,
+html[data-theme='vscode'] .template-card,
+html[data-theme='vscode'] .document-card,
+html[data-theme='vscode'] .history-card { box-shadow: none; }
+html[data-theme='vscode'] .empty-symbol { text-shadow: none; }
+
+/* 窄屏：状态栏只保留必要信息，云端登录标题回落 */
+@media (max-width: 650px) {
+  html[data-theme='vscode'] .vsc-statusbar .vsc-sb-right span:last-child { display: none; }
+  html[data-theme='vscode'] .vsc-statusbar { padding: 0 8px; gap: 10px; }
+  html[data-theme='vscode'] #cloud-login .cloud-login-card h1 { font-size: 21px; }
+  html[data-theme='vscode'] .theme-opt { font-size: 10px; padding: 4px 8px; }
+}
