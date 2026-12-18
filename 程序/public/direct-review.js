@@ -1,7 +1,7 @@
 'use strict';
 (() => {
   const draft = $('direct-draft'), form = $('direct-form'), send = $('direct-send'), stopBtn = $('direct-stop');
-  const importer = $('direct-import'), demoBtn = $('direct-demo'), fileInput = $('direct-file');
+  const importer = $('direct-import'), demoBtn = $('direct-demo'), fileInput = $('direct-file'), webImportBtn = $('direct-web-import');
   const flowEl = $('wf-flow'), summaryEl = $('wf-selected-summary'), resultTabsEl = $('wf-result-tabs');
   const modeBar = $('direct-mode-bar'), modeDesc = $('direct-mode-desc'), promptBox = $('direct-prompt-box');
   const promptInput = $('direct-prompt-input'), promptSave = $('direct-prompt-save'), promptReset = $('direct-prompt-reset'), promptBadge = $('direct-prompt-badge'), promptState = $('direct-prompt-state');
@@ -331,6 +331,7 @@
     send.disabled = running || importing || overLimit || enabled.size === 0;
     if (importer) importer.disabled = running || importing;
     if (demoBtn) demoBtn.disabled = running || importing;
+    if (webImportBtn) webImportBtn.disabled = running || importing;
     if (stopBtn) {
       stopBtn.classList.toggle('hidden', !running);
       stopBtn.disabled = !running || stopRequested;
@@ -655,5 +656,120 @@
     render();
   };
 
+  // Bookmarklet & WeChat / Webpage One-Click Import
+  function buildBookmarkletHref() {
+    const target = window.location.origin;
+    const fn = `(function(){try{var T=${JSON.stringify(target)};var cl=function(s){return String(s||'').replace(/\\r\\n?/g,'\\n').replace(/[ \\t]+\\n/g,'\\n').replace(/\\n{3,}/g,'\\n\\n').trim();};var sel=cl(window.getSelection?window.getSelection().toString():'');var title='',src='',txt='';var wx=document.getElementById('js_content');if(wx){title=cl((document.getElementById('activity-name')||{}).innerText||(document.querySelector('meta[property="og:title"]')||{}).content||document.title);src=cl((document.getElementById('js_name')||document.querySelector('.profile_nickname')||{}).innerText);if(sel.length>=20){txt=sel;}else{var c=wx.cloneNode(true);c.querySelectorAll('script,style,noscript,iframe,svg,.qr_code_pc,.reward_area,.like_area,.js_ad_link,.mp_profile_iframe_wrp,.appmsg_card_context,.rich_media_tool').forEach(function(n){n.remove();});c.querySelectorAll('br').forEach(function(b){b.replaceWith('\\n');});c.querySelectorAll('p,section,div,li,h1,h2,h3,h4,tr,blockquote').forEach(function(b){b.append('\\n');});txt=cl(c.innerText||c.textContent);}}else{title=cl((document.querySelector('h1')||{}).innerText||document.title);if(sel.length>=20){txt=sel;}else{var sels=['#UCAP-CONTENT','#zoom','#content_area','#articleContent','.TRS_Editor','.article-content','.article_content','article','main'];var root=null;for(var i=0;i<sels.length;i++){var el=document.querySelector(sels[i]);if(el&&cl(el.innerText).length>120){root=el;break;}}var clone=(root||document.body).cloneNode(true);clone.querySelectorAll('script,style,nav,footer,header,aside,noscript,iframe,form,svg').forEach(function(n){n.remove();});txt=cl(clone.innerText||clone.textContent);}}if(!txt||txt.length<10){alert('未提取到文章正文，请先打开具体推文页面后再点此按钮。');return;}if(txt.length>46000)txt=txt.slice(0,46000);var payload=JSON.stringify({title:title.slice(0,200),source:src.slice(0,80),url:location.href.slice(0,500),text:txt});var bytes=new TextEncoder().encode(payload);var bin='';for(var j=0;j<bytes.length;j+=8192){bin+=String.fromCharCode.apply(null,bytes.subarray(j,j+8192));}var b64=btoa(bin).replace(/\\+/g,'-').replace(/\\//g,'_').replace(/=+$/,'');window.open(T+'/#clip='+b64,'swu_review_workbench');}catch(e){alert('一键送审失败：'+(e&&e.message?e.message:e));}})();`;
+    return 'javascript:' + fn;
+  }
+
+  function decodeClipToken(token) {
+    const pad = token.length % 4 ? '='.repeat(4 - (token.length % 4)) : '';
+    const b64 = token.replace(/-/g, '+').replace(/_/g, '/') + pad;
+    const bin = atob(b64);
+    const bytes = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+    return JSON.parse(new TextDecoder('utf-8').decode(bytes));
+  }
+
+  function applyImportedArticle(clip, viaLabel = '一键送审') {
+    if (!clip || !clip.text) return false;
+    const title = String(clip.title || '').trim();
+    const body = String(clip.text || '').trim();
+    const combined = (title && !body.startsWith(title) ? `${title}\n\n${body}` : body).slice(0, 50000);
+    draft.value = combined;
+    error();
+    const srcText = clip.source ? `（${clip.source}）` : '';
+    const titleText = title ? `《${title.slice(0, 40)}${title.length > 40 ? '…' : ''}》` : '网页正文';
+    $('direct-status').textContent = `已通过${viaLabel}导入 ${titleText}${srcText}，共 ${combined.length.toLocaleString()} 字，可直接点击「开始一键审稿」。`;
+    if (typeof navigate === 'function') navigate('direct-review');
+    render();
+    toast(`已导入${titleText}，可直接开审`);
+    return true;
+  }
+
+  function consumeIncomingClip() {
+    try {
+      const h = location.hash || '';
+      if (h.startsWith('#clip=')) {
+        const parsed = decodeClipToken(h.slice(6));
+        if (parsed && parsed.text) sessionStorage.setItem('review_pending_clip', JSON.stringify(parsed));
+        history.replaceState(null, '', location.pathname + location.search);
+      }
+      const raw = sessionStorage.getItem('review_pending_clip');
+      if (!raw) return;
+      const clip = JSON.parse(raw);
+      sessionStorage.removeItem('review_pending_clip');
+      applyImportedArticle(clip, '收藏夹一键送审');
+    } catch {
+      try { history.replaceState(null, '', location.pathname + location.search); } catch {}
+    }
+  }
+
+  function openWebImportModal() {
+    if (running || importing) return;
+    const href = buildBookmarkletHref();
+    const isLocal = /^http:\/\/127\.0\.0\.1/.test(window.location.origin);
+    const body = `
+      <div class="clipper-section">
+        <div class="clipper-head"><span class="pill approved">推荐 · 不受微信反爬影响</span><h3>方式一：收藏夹「一键送审」按钮</h3></div>
+        <p class="hint">按住下方蓝色按钮，直接拖到浏览器顶部的<strong>收藏夹 / 书签栏</strong>（找不到书签栏可按 <code>Ctrl + Shift + B</code>）。只需拖一次，以后在任意微信公众号推文页面点一下它，就会自动提取干净正文送进这里。</p>
+        <div class="clipper-drag-row">
+          <a id="clipper-drag-link" class="clipper-drag-btn" draggable="true">✦ 送去宣传部审校</a>
+          <button type="button" id="clipper-copy-code">复制书签代码</button>
+        </div>
+        <p class="hint">${isLocal ? `当前绑定本机工作台（${esc(window.location.origin)}）；使用前确保审校工具已打开。如果先在网页里用鼠标选中一段文字再点按钮，则只送审选中部分。` : '当前绑定云端工作台，换电脑也可复用；若先在网页里选中部分文字再点按钮，则只送审选中部分。'}</p>
+      </div>
+      <div class="clipper-section">
+        <div class="clipper-head"><span class="pill">备用直读</span><h3>方式二：粘贴网页链接直接读取</h3></div>
+        <div class="clipper-url-row">
+          <input id="clipper-url-input" type="url" placeholder="粘贴公众号文章或学校官网新闻链接（https://...）">
+          <button type="button" class="primary" id="clipper-url-fetch">读取并填入</button>
+        </div>
+        <p id="clipper-url-msg" class="hint">普通新闻网与多数本地公开推文可直接读取；如遇微信弹出访问验证，直接用上方收藏夹按钮即可秒传。</p>
+      </div>`;
+    dialog('公众号 / 网页一键导入', body, async () => {}, '关闭');
+    const dragLink = $('clipper-drag-link');
+    if (dragLink) {
+      dragLink.setAttribute('href', href);
+      dragLink.addEventListener('click', e => {
+        e.preventDefault();
+        toast('请按住按钮拖到浏览器收藏夹栏，在公众号页面点击它即可一键送审');
+      });
+    }
+    const copyBtn = $('clipper-copy-code');
+    if (copyBtn) {
+      copyBtn.addEventListener('click', async () => {
+        try { await navigator.clipboard.writeText(href); flashCopied(copyBtn, '复制书签代码'); toast('已复制书签代码，可手动新建书签粘贴到网址栏'); }
+        catch { toast('复制失败，请直接拖动左侧按钮到收藏夹栏'); }
+      });
+    }
+    const fetchBtn = $('clipper-url-fetch');
+    const urlInput = $('clipper-url-input');
+    const urlMsg = $('clipper-url-msg');
+    if (fetchBtn && urlInput) {
+      const runFetch = async () => {
+        const u = urlInput.value.trim();
+        if (!u) { urlMsg.textContent = '请先粘贴要读取的网页链接。'; urlInput.focus(); return; }
+        fetchBtn.disabled = true; fetchBtn.textContent = '读取中…'; urlMsg.textContent = '正在尝试提取网页正文…';
+        try {
+          const data = await api('/api/webpage/extract', { url: u });
+          if ($('modal')?.open) $('modal').close();
+          applyImportedArticle(data, '网页链接直读');
+        } catch (e) {
+          urlMsg.textContent = e.message || '读取失败，请改用上方的收藏夹一键送审按钮。';
+        } finally {
+          fetchBtn.disabled = false; fetchBtn.textContent = '读取并填入';
+        }
+      };
+      fetchBtn.addEventListener('click', runFetch);
+      urlInput.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); runFetch(); } });
+    }
+  }
+
+  if (webImportBtn) webImportBtn.addEventListener('click', openWebImportModal);
+  window.addEventListener('hashchange', consumeIncomingClip);
+
   render();
+  consumeIncomingClip();
 })();

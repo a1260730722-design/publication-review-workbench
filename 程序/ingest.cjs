@@ -71,24 +71,39 @@ async function limitedBody(response, limit = MAX_BYTES) {
   finally { await reader.cancel().catch(() => {}); }
   return Buffer.concat(chunks);
 }
-function parseHTML(buffer, contentType = '') {
+function parseHTML(buffer, contentType = '', pageUrl = '') {
   const head = buffer.subarray(0, 3000).toString('latin1');
   const charset = (contentType.match(/charset\s*=\s*["']?([\w-]+)/i) || head.match(/charset\s*=\s*["']?([\w-]+)/i))?.[1] || 'utf-8';
   let html; try { html = new TextDecoder(charset).decode(buffer); } catch { html = buffer.toString('utf8'); }
   const $ = cheerio.load(html);
+  const isWechat = /(^|\.)mp\.weixin\.qq\.com$/i.test((() => { try { return new URL(pageUrl).hostname; } catch { return ''; } })()) || $('#js_content').length > 0;
+  const rawBodyText = $('body').text();
+  if (isWechat && !$('#js_content').text().trim() && /(环境异常|完成验证|去验证|当前环境异常|访问过于频繁)/.test(rawBodyText)) {
+    throw new Error('微信公众号触发了访问验证，请直接在浏览器打开该推文后点击收藏夹「✦ 送去宣传部审校」一键导入');
+  }
   $('script,style,nav,footer,header,noscript,iframe,form,svg').remove();
-  const selectors = ['#UCAP-CONTENT', '#zoom', '#content_area', '#fontzoom', '#articleContent', '.TRS_Editor', '.article-content', '.article_content', '.content-article', '.article_detail', '.con_article', '.content_box', 'article', 'main'];
+  if (isWechat) {
+    const content = $('#js_content').first();
+    content.find('.qr_code_pc,.reward_area,.like_area,.js_ad_link,.mp_profile_iframe_wrp,.appmsg_card_context,.rich_media_tool').remove();
+    content.find('br').replaceWith('\n');
+    content.find('p,section,div,li,h1,h2,h3,h4,tr,blockquote').each((i, el) => $(el).append('\n'));
+    const title = clean($('#activity-name').first().text() || $('meta[property="og:title"]').attr('content') || $('title').text()).slice(0, 200);
+    const publisher = clean($('#js_name').first().text() || $('.profile_nickname').first().text()).slice(0, 120);
+    const body = clean(content.text());
+    if (body.length >= 20) return { title, publisher, text: body };
+  }
+  const selectors = ['#js_content', '#UCAP-CONTENT', '#zoom', '#content_area', '#fontzoom', '#articleContent', '.TRS_Editor', '.article-content', '.article_content', '.content-article', '.article_detail', '.con_article', '.content_box', 'article', 'main'];
   let root;
   for (const sel of selectors) { const found = $(sel).first(), size=found.text().trim().length; if (size > 150 && (sel!=='main'||size>=$('body').text().trim().length*.45)) { root = found; break; } }
   if (!root) root = $('body');
   root.find('br').replaceWith('\n');
   root.find('p,div,li,h1,h2,h3,tr').each((i, el) => $(el).append('\n'));
-  return { title: clean($('h1').first().text() || $('title').text()).slice(0, 200), text: clean(root.text()) };
+  return { title: clean($('h1').first().text() || $('title').text()).slice(0, 200), publisher: '', text: clean(root.text()) };
 }
 async function fetchDocument(value, options = {}) {
   let u = await publicURL(value), response;
   for (let i = 0; i < 5; i++) {
-    response = await fetch(u, { redirect: 'manual', signal: options.signal ? AbortSignal.any([options.signal, AbortSignal.timeout(25000)]) : AbortSignal.timeout(25000), headers: { 'User-Agent': 'CampusPublicationReview/2.0 (manual document import)' } });
+    response = await fetch(u, { redirect: 'manual', signal: options.signal ? AbortSignal.any([options.signal, AbortSignal.timeout(25000)]) : AbortSignal.timeout(25000), headers: { 'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36', 'Accept': 'text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8', 'Accept-Language': 'zh-CN,zh;q=0.9' } });
     if ([301, 302, 303, 307, 308].includes(response.status)) {
       const next = response.headers.get('location'); await response.body?.cancel();
       if (!next || i === 4) throw new Error('网站跳转次数过多');
@@ -96,17 +111,17 @@ async function fetchDocument(value, options = {}) {
     }
     break;
   }
-  if (!response.ok) throw new Error(`网站返回${response.status}；可下载文件或复制正文后导入`);
+  if (!response.ok) throw new Error(`网站返回${response.status}；可下载文件或用收藏夹一键送审导入`);
   const buf = await limitedBody(response), type = response.headers.get('content-type') || '';
   let doc;
   if (type.includes('pdf') || u.pathname.endsWith('.pdf')) doc = await parseFile('网页资料.pdf', buf);
   else if (u.pathname.endsWith('.docx') || type.includes('wordprocessingml')) doc = await parseFile('网页资料.docx', buf);
-  else if (type.includes('html') || !type) doc = parseHTML(buf, type);
+  else if (type.includes('html') || !type) doc = parseHTML(buf, type, u.href);
   else if (type.includes('text/plain')) doc = await parseFile('网页资料.txt', buf);
   else throw new Error('该链接不是可提取正文的网页或文件');
-  if (!doc.text || doc.text.length < 40 || doc.text.length > 500000) throw new Error('网页正文未能可靠提取，请复制正文后手动入库');
+  if (!doc.text || doc.text.length < 40 || doc.text.length > 500000) throw new Error('网页正文未能可靠提取，请用收藏夹一键送审或复制正文后导入');
   const name = type.includes('pdf') || u.pathname.endsWith('.pdf') ? '网页原件.pdf' : u.pathname.endsWith('.docx') ? '网页原件.docx' : type.includes('html') || !type ? '网页原件.html' : '网页原件.txt';
   const archive = options.original ? {capturedAt:now(), originalURL:value, finalURL:u.href, method:'本机直接读取',name,contentType:type.slice(0,200),raw:buf.toString('base64'),sha256:hash(buf),textHash:hash(doc.text),note:'保留下载所得原始文件；网页外链图片及附件未自动下载，离线阅读以保存的正文为准。'} : undefined;
-  return { ...doc, ...(archive?{archive}:{}), title: doc.title || u.hostname, url: u.href, publisher: '', published: '', note: '网页自动提取；需人工核对来源、正文完整性和版本。链接可访问不代表规范仍然有效。', status: 'pending' };
+  return { ...doc, ...(archive?{archive}:{}), title: doc.title || u.hostname, url: u.href, publisher: doc.publisher || '', published: '', note: '网页自动提取；需人工核对来源、正文完整性和版本。链接可访问不代表规范仍然有效。', status: 'pending' };
 }
 module.exports = { parseFile, fetchDocument, parseHTML, publicIP, publicURL, limitedBody, clean };

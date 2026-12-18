@@ -2224,3 +2224,19 @@ html[data-theme='vscode'] .empty-symbol { text-shadow: none; }
   html[data-theme='vscode'] #cloud-login .cloud-login-card h1 { font-size: 21px; }
   html[data-theme='vscode'] .theme-opt { font-size: 10px; padding: 4px 8px; }
 }
+
+/* WeChat / Webpage Clipper Import Modal */
+html[data-theme='vscode'] .clipper-section {
+  background: var(--vsc-sidebar);
+  border: 1px solid var(--vsc-border);
+  border-radius: 4px;
+}
+html[data-theme='vscode'] .clipper-head h3 { color: var(--vsc-text); }
+html[data-theme='vscode'] .clipper-drag-btn {
+  border-radius: 3px;
+  background: var(--vsc-accent);
+  border: 1px dashed rgba(255, 255, 255, 0.45);
+  box-shadow: none;
+  color: #ffffff;
+}
+html[data-theme='vscode'] .clipper-drag-btn:hover { background: var(--vsc-accent-hover); filter: none; }

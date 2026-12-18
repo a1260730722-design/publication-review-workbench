@@ -190,6 +190,10 @@ function createApp(options = {}) {
     'POST /api/maintenance/profile': async b => store.setActor(b.actor),
     'POST /api/maintenance/note': async b => { const actor = text(b.actor, 60, '维护者姓名', true); return store.audit('维护备注', { actor, note: text(b.note, 2000, '维护说明', true) }); },
     'POST /api/webpage/preview': async b => { const { readWebPage } = require('./webpage.cjs'); const r = await readWebPage(text(b.url, 2048, '网页地址', true), ai); return { title: r.title, text: r.content, url: r.url, archive: r.archive, publisher: '', published: '', status: 'pending', note: '网页本地存档；请核对正文完整性、发布单位及现行版本。' }; },
+    'POST /api/webpage/extract': async b => {
+      const doc = await fetchDocument(text(b.url, 2048, '网页地址', true));
+      return { title: doc.title || '', publisher: doc.publisher || '', url: doc.url || '', text: String(doc.text || '').slice(0, 50000) };
+    },
     'POST /api/workbench/document': async b => workbench.startDocument(b),
     'POST /api/workbench/resume': async b => workbench.resumeDocument(b),
     'POST /api/workbench/pause': async b => workbench.pause(text(b.id, 80, '任务编号', true)),
@@ -243,7 +247,7 @@ function createApp(options = {}) {
       if (req.method === 'GET' && u.pathname === '/favicon.ico') { res.writeHead(204); return res.end(); }
 
       if (!cloudMode && req.method === 'GET' && u.pathname === '/launch/' + token) {
-        res.writeHead(302, { Location: '/', 'Set-Cookie': `${cookieName()}=${token}; HttpOnly; SameSite=Strict; Path=/` });
+        res.writeHead(302, { Location: '/', 'Set-Cookie': `${cookieName()}=${token}; HttpOnly; SameSite=Lax; Path=/` });
         return res.end();
       }
 
@@ -422,7 +426,10 @@ async function main() {
     }
     fs.writeFileSync(lockFile, JSON.stringify({ format: 'pipe-v1', pid: process.pid, started: now() }), { mode: 0o600 }); ownsFiles = true;
     const app = createApp({ dataDir, cloud: false, onClose: () => { cleanup(); guard.close(); } });
-    const info = await app.listen();
+    const preferredPort = Number(process.env.LOCAL_PORT) || 17680;
+    let info;
+    try { info = await app.listen(preferredPort); }
+    catch (err) { if (err.code !== 'EADDRINUSE') throw err; info = await app.listen(0); }
     fs.writeFileSync(stateFile, JSON.stringify({ ...info, pid: process.pid, lockFormat: 'pipe-v1' }), { mode: 0o600 });
     if (process.argv.includes('--open') && process.env.REVIEW_NO_BROWSER !== '1') openBrowser(info.url);
     if (process.argv.includes('--preview')) console.log(info.url);
