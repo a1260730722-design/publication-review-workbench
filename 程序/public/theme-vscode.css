@@ -2240,3 +2240,11 @@ html[data-theme='vscode'] .clipper-drag-btn {
   color: #ffffff;
 }
 html[data-theme='vscode'] .clipper-drag-btn:hover { background: var(--vsc-accent-hover); filter: none; }
+html[data-theme='vscode'] .clipper-steps { color: var(--vsc-text); }
+html[data-theme='vscode'] .clipper-guide {
+  background: var(--vsc-editor);
+  border-color: var(--vsc-border);
+  border-radius: 4px;
+}
+html[data-theme='vscode'] .clipper-guide summary { color: var(--vsc-link); }
+html[data-theme='vscode'] .clipper-guide-img { border-color: var(--vsc-border); border-radius: 3px; }

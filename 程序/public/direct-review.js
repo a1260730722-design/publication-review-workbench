@@ -712,13 +712,22 @@
     const isLocal = /^http:\/\/127\.0\.0\.1/.test(window.location.origin);
     const body = `
       <div class="clipper-section">
-        <div class="clipper-head"><span class="pill approved">推荐 · 不受微信反爬影响</span><h3>方式一：收藏夹「一键送审」按钮</h3></div>
-        <p class="hint">按住下方蓝色按钮，直接拖到浏览器顶部的<strong>收藏夹 / 书签栏</strong>（找不到书签栏可按 <code>Ctrl + Shift + B</code>）。只需拖一次，以后在任意微信公众号推文页面点一下它，就会自动提取干净正文送进这里。</p>
+        <div class="clipper-head"><span class="pill approved">推荐 · 不受微信反爬影响</span><h3>方式一：书签栏「一键送审」</h3></div>
+        <ol class="clipper-steps">
+          <li>按 <code>Ctrl + Shift + B</code> 显示浏览器顶部书签栏；</li>
+          <li>鼠标按住下方蓝色按钮，直接拖进书签栏松手（只需拖一次；也可点右侧复制代码手动新建书签）；</li>
+          <li>在微信推文页点右上角<strong>复制链接</strong>，粘贴到<strong>电脑浏览器</strong>打开，再点一下书签栏里的按钮即可自动送审。</li>
+        </ol>
         <div class="clipper-drag-row">
           <a id="clipper-drag-link" class="clipper-drag-btn" draggable="true">✦ 送去宣传部审校</a>
           <button type="button" id="clipper-copy-code">复制书签代码</button>
         </div>
-        <p class="hint">${isLocal ? `当前绑定本机工作台（${esc(window.location.origin)}）；使用前确保审校工具已打开。如果先在网页里用鼠标选中一段文字再点按钮，则只送审选中部分。` : '当前绑定云端工作台，换电脑也可复用；若先在网页里选中部分文字再点按钮，则只送审选中部分。'}</p>
+        <p class="hint"><strong>实质说明：</strong>它就是往浏览器书签栏里放了一个“一键把文章发回审校工作台”的小快捷按钮。推荐先用电脑浏览器打开公众号文章再点它——微信自带页面容易触发反爬验证，浏览器打开后点书签 100% 稳定秒传${isLocal ? `（当前绑定本机 ${esc(window.location.origin)}，使用前保持工具打开）` : ''}。</p>
+        <details class="clipper-guide" id="clipper-guide-box" open>
+          <summary>查看图文步骤：怎么把微信推文放到浏览器里打开</summary>
+          <p class="hint">在电脑微信打开推文后，点击顶部菜单里的<strong>「复制链接」</strong>，再粘贴到电脑浏览器地址栏回车打开，最后点击书签栏里的<strong>「✦ 送去宣传部审校」</strong>即可（若先在正文里划选一段文字再点，则只送审选中部分）。</p>
+          <img class="clipper-guide-img" src="/clipper-guide.png" alt="在微信推文页面点击复制链接并用电脑浏览器打开示意图">
+        </details>
       </div>
       <div class="clipper-section">
         <div class="clipper-head"><span class="pill">备用直读</span><h3>方式二：粘贴网页链接直接读取</h3></div>
@@ -726,7 +735,7 @@
           <input id="clipper-url-input" type="url" placeholder="粘贴公众号文章或学校官网新闻链接（https://...）">
           <button type="button" class="primary" id="clipper-url-fetch">读取并填入</button>
         </div>
-        <p id="clipper-url-msg" class="hint">普通新闻网与多数本地公开推文可直接读取；如遇微信弹出访问验证，直接用上方收藏夹按钮即可秒传。</p>
+        <p id="clipper-url-msg" class="hint">普通新闻网可直接读取；公众号链接如遇微信反爬验证，请直接使用上方方式一。</p>
       </div>`;
     dialog('公众号 / 网页一键导入', body, async () => {}, '关闭');
     const dragLink = $('clipper-drag-link');
@@ -734,14 +743,14 @@
       dragLink.setAttribute('href', href);
       dragLink.addEventListener('click', e => {
         e.preventDefault();
-        toast('请按住按钮拖到浏览器收藏夹栏，在公众号页面点击它即可一键送审');
+        toast('按住蓝色按钮直接拖到浏览器书签栏松手即可，以后在公众号网页点它就能一键送审');
       });
     }
     const copyBtn = $('clipper-copy-code');
     if (copyBtn) {
       copyBtn.addEventListener('click', async () => {
-        try { await navigator.clipboard.writeText(href); flashCopied(copyBtn, '复制书签代码'); toast('已复制书签代码，可手动新建书签粘贴到网址栏'); }
-        catch { toast('复制失败，请直接拖动左侧按钮到收藏夹栏'); }
+        try { await navigator.clipboard.writeText(href); flashCopied(copyBtn, '复制书签代码'); toast('已复制书签代码，可在书签栏右键「添加网页」粘贴到网址栏'); }
+        catch { toast('复制失败，请直接按住左侧蓝色按钮拖到书签栏'); }
       });
     }
     const fetchBtn = $('clipper-url-fetch');
@@ -757,7 +766,7 @@
           if ($('modal')?.open) $('modal').close();
           applyImportedArticle(data, '网页链接直读');
         } catch (e) {
-          urlMsg.textContent = e.message || '读取失败，请改用上方的收藏夹一键送审按钮。';
+          urlMsg.textContent = e.message || '读取失败，请改用上方方式一（浏览器书签一键送审）。';
         } finally {
           fetchBtn.disabled = false; fetchBtn.textContent = '读取并填入';
         }

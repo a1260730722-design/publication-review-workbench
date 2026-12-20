@@ -230,6 +230,7 @@ function createApp(options = {}) {
     '/view-state.js': ['public/view-state.js', 'text/javascript'],
     '/style.css': ['public/style.css', 'text/css'],
     '/readability.css': ['public/readability.css', 'text/css'],
+    '/clipper-guide.png': ['public/clipper-guide.png', 'image/png'],
     '/engine.js': ['engine.cjs', 'text/javascript']
   };
 
@@ -254,7 +255,7 @@ function createApp(options = {}) {
       if (cloudMode) {
         if (req.method === 'GET' && staticFiles[u.pathname]) {
           const [file, type] = staticFiles[u.pathname];
-          res.writeHead(200, { 'Content-Type': type + '; charset=utf-8' });
+          res.writeHead(200, { 'Content-Type': type.startsWith('text/') ? type + '; charset=utf-8' : type });
           return res.end(fs.readFileSync(path.join(__dirname, file)));
         }
         if (req.method === 'GET' && u.pathname === '/api/auth/status') {
@@ -327,7 +328,7 @@ function createApp(options = {}) {
           if (session.role !== 'admin') return json(res, { error: '需要管理员口令才能导出资料包' }, 403);
           return json(res, store.exportPack());
         }
-        if (staticFiles[u.pathname]) { const [file, type] = staticFiles[u.pathname]; res.writeHead(200, { 'Content-Type': type + '; charset=utf-8' }); return res.end(fs.readFileSync(path.join(__dirname, file))); }
+        if (staticFiles[u.pathname]) { const [file, type] = staticFiles[u.pathname]; res.writeHead(200, { 'Content-Type': type.startsWith('text/') ? type + '; charset=utf-8' : type }); return res.end(fs.readFileSync(path.join(__dirname, file))); }
       }
 
       const routeKey = req.method + ' ' + u.pathname;

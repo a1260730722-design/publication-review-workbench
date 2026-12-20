@@ -3838,3 +3838,39 @@ html[data-theme="dark"] .clipper-drag-btn {
   background: linear-gradient(135deg, #2563eb, #0284c7);
   box-shadow: 0 6px 18px rgba(37, 99, 235, 0.36);
 }
+.clipper-steps {
+  margin: 8px 0 12px;
+  padding-left: 20px;
+  color: #334155;
+  font-size: 13px;
+  line-height: 1.75;
+}
+.clipper-steps li + li { margin-top: 4px; }
+.clipper-guide {
+  margin-top: 12px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.72);
+  border: 1px solid #dbe6f4;
+}
+.clipper-guide summary {
+  cursor: pointer;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: #2563eb;
+  user-select: none;
+}
+.clipper-guide-img {
+  display: block;
+  width: 100%;
+  margin-top: 10px;
+  border-radius: 8px;
+  border: 1px solid #cbd5e1;
+}
+html[data-theme="dark"] .clipper-steps { color: #cbd5e1; }
+html[data-theme="dark"] .clipper-guide {
+  background: rgba(15, 23, 42, 0.65);
+  border-color: rgba(148, 163, 184, 0.22);
+}
+html[data-theme="dark"] .clipper-guide summary { color: #60a5fa; }
+html[data-theme="dark"] .clipper-guide-img { border-color: rgba(148, 163, 184, 0.28); }
