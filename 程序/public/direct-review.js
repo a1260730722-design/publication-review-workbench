@@ -10,20 +10,22 @@
   const NODES = [
     { id: 'offline', num: '01', name: '离线规则初校', tag: '本地脚本', tagType: 'local', needsAI: false, hasPrompt: false },
     { id: 'context', num: '02', name: '语境规则核查', tag: 'AI 语义', tagType: 'ai', needsAI: true, hasPrompt: false },
-    { id: 'general', num: '03', name: '通用新闻稿审校', tag: 'AI 通用', tagType: 'ai', needsAI: true, hasPrompt: true },
-    { id: 'college-news', num: '04', name: '本院新闻稿规范', tag: 'AI 模板', tagType: 'ai', needsAI: true, hasPrompt: true },
-    { id: 'college-doc', num: '05', name: '本院公文规范', tag: 'AI 模板', tagType: 'ai', needsAI: true, hasPrompt: true }
+    { id: 'fluency', num: '03', name: '语句通顺与润色', tag: 'AI 润色', tagType: 'ai', needsAI: true, hasPrompt: true },
+    { id: 'general', num: '04', name: '政治风险与表述规范', tag: 'AI 规范', tagType: 'ai', needsAI: true, hasPrompt: true },
+    { id: 'college-news', num: '05', name: '本院新闻稿规范', tag: 'AI 模板', tagType: 'ai', needsAI: true, hasPrompt: true },
+    { id: 'college-doc', num: '06', name: '本院公文规范', tag: 'AI 模板', tagType: 'ai', needsAI: true, hasPrompt: true }
   ];
 
   const PRESETS = {
-    news: ['offline', 'context', 'college-news'],
-    general: ['offline', 'general'],
-    doc: ['offline', 'context', 'college-doc'],
-    all: ['offline', 'context', 'general', 'college-news', 'college-doc']
+    news: ['offline', 'context', 'fluency', 'general', 'college-news'],
+    general: ['offline', 'fluency', 'general'],
+    doc: ['offline', 'context', 'fluency', 'general', 'college-doc'],
+    all: ['offline', 'context', 'fluency', 'general', 'college-news', 'college-doc']
   };
 
   const FALLBACK_MODES = {
-    general: { id: 'general', label: '通用新闻稿', shortDesc: '按问题轻重分级报告，要紧问题优先（支持自定义提示词）', defaultPrompt: '', prompt: '', customized: false },
+    fluency: { id: 'fluency', label: '语句通顺与润色', shortDesc: '逐句排查语病、拗口长句与重复啰嗦，给出可直接替换的改写（支持自定义提示词）', defaultPrompt: '', prompt: '', customized: false },
+    general: { id: 'general', label: '政治风险与表述规范', shortDesc: '严查政治风险红线、党政口径与表述规范（支持自定义提示词）', defaultPrompt: '', prompt: '', customized: false },
     'college-news': { id: 'college-news', label: '本院新闻稿规范', shortDesc: '按本院新闻稿规范分主次报告（支持自定义提示词）', defaultPrompt: '', prompt: '', customized: false },
     'college-doc': { id: 'college-doc', label: '本院公文规范', shortDesc: '按本院非红头公文规范分主次报告（支持自定义提示词）', defaultPrompt: '', prompt: '', customized: false }
   };
@@ -210,9 +212,9 @@
         .replace(/\*\*([^*\n]+?)\*\*/g, '<strong>$1</strong>')
         .replace(/→/g, '<span class="ai-arrow">→</span>')
         .replace(/待人工核实/g, '<span class="ai-verify-tag">待人工核实</span>');
-      if (/^【.*(要紧|严重|必须先改|一级|高优)/.test(trimmed)) return `<div class="ai-tier tier-high">${safe}</div>`;
-      if (/^【.*(重要|建议调整|二级|中优)/.test(trimmed)) return `<div class="ai-tier tier-mid">${safe}</div>`;
-      if (/^【.*(次要|润色|优化|三级|低优)/.test(trimmed)) return `<div class="ai-tier tier-low">${safe}</div>`;
+      if (/^【.*(要紧|严重|必须先改|必须先核|政治风险|红线|明显语病|一级|高优)/.test(trimmed)) return `<div class="ai-tier tier-high">${safe}</div>`;
+      if (/^【.*(重要|建议调整|建议改顺|表述规范|拗口|重复|二级|中优)/.test(trimmed)) return `<div class="ai-tier tier-mid">${safe}</div>`;
+      if (/^【.*(次要|润色|优化|细节|三级|低优)/.test(trimmed)) return `<div class="ai-tier tier-low">${safe}</div>`;
       if (/^【[^】]{2,30}】/.test(trimmed)) return `<div class="ai-tier tier-note">${safe}</div>`;
       return `<div class="ai-line">${safe}</div>`;
     }).join('');

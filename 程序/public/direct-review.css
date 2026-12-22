@@ -655,7 +655,7 @@ progress::-moz-progress-bar { background: linear-gradient(90deg, #3b82f6, #06b6d
 
 /* Flowing Energy Connectors */
 .wf-edge {
-  flex: 0 0 18px;
+  flex: 0 0 12px;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -2210,12 +2210,18 @@ html[data-theme="dark"] #wf-stat-ai:not(.ready) { color: #fbbf24; }
 /* --- Node cards: cinematic state language + numeral watermark --- */
 .wf-flow { padding: 5px 2px 6px; gap: 0; }
 .wf-node {
-  min-width: 144px;
-  padding: 14px 13px 12px;
+  min-width: 132px;
+  padding: 12px 10px 10px;
   border-radius: 15px;
   background: linear-gradient(180deg, rgba(30, 41, 59, 0.86) 0%, rgba(13, 21, 38, 0.94) 100%);
   box-shadow: 0 8px 24px rgba(2, 6, 23, 0.34), inset 0 1px 0 rgba(255, 255, 255, 0.09);
   isolation: isolate;
+}
+.wf-node[data-wf-node="fluency"]::before {
+  background: linear-gradient(90deg, #a855f7, #6366f1, #38bdf8);
+}
+.wf-node[data-wf-node="general"]::before {
+  background: linear-gradient(90deg, #f59e0b, #ef4444, #f97316);
 }
 .wf-node > * { position: relative; z-index: 1; }
 .wf-node::before { z-index: 2; }
