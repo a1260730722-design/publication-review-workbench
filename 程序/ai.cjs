@@ -199,7 +199,9 @@ class AI {
     const dedupNote = cleanSkips.length
       ? `\n\n【防重复提示】前置离线规则检查已标出以下词句，请不要重复汇报它们，把注意力集中在其他问题上：${cleanSkips.map(s => `“${s}”`).join('、')}。`
       : '';
-    const systemPrompt = buildDirectReviewSystemPrompt(mode.id, override) + dedupNote;
+    const todayBJ = new Date(Date.now() + 8 * 3600 * 1000).toISOString().slice(0, 10);
+    const dateNote = `\n\n【当前审校日期】今天是 ${todayBJ}（北京时间）。判断稿件中的日期属于过去、当天还是未来时，必须严格以 ${todayBJ} 为准，严禁把 ${todayBJ} 及以前的日期误判为“未来时间”。`;
+    const systemPrompt = buildDirectReviewSystemPrompt(mode.id, override) + dateNote + dedupNote;
     const endpoint = this.endpoint(c.baseURL);
     this.activeReviews++;
     try {
@@ -230,7 +232,8 @@ class AI {
         }).filter(Boolean).join('；');
       return `规则 ${i + 1}【${r.category || '语境规则'}】${r.find}${r.replacement ? ` → 建议：${r.replacement}` : ''}\n- 适用条件与例外：${r.scope || '无'}\n- 核查说明：${r.reason || '无'}${cites ? `\n- 原文依据：${cites}` : ''}`;
     }).join('\n\n');
-    const systemPrompt = `你是高校宣传部语境规则专职审校助手。请你通读整篇待审稿件，对照下方【全部已启用的语境规则】，从语义和上下文层面逐条判断是否触发风险或需要人工核实（注意：不要只机械查找关键词，即使稿件没有出现规则标题里的字眼，只要实际语义涉及相应场景也应检出；同时必须严格遵守每条规则的适用条件与例外，不适用或属于合理引语/历史语境的不要乱报）。
+    const todayBJ = new Date(Date.now() + 8 * 3600 * 1000).toISOString().slice(0, 10);
+    const systemPrompt = `你是高校宣传部语境规则专职审校助手。当前北京时间日期为 ${todayBJ}，判断稿件日期请严格以此为准，不得把 ${todayBJ} 及以前的日期误判为未来时间。请你通读整篇待审稿件，对照下方【全部已启用的语境规则】，从语义和上下文层面逐条判断是否触发风险或需要人工核实（注意：不要只机械查找关键词，即使稿件没有出现规则标题里的字眼，只要实际语义涉及相应场景也应检出；同时必须严格遵守每条规则的适用条件与例外，不适用或属于合理引语/历史语境的不要乱报）。
 
 【全部已启用的语境规则（共 ${Math.min(rules.length, 40)} 条）】
 ${ruleLines}
